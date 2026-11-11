@@ -30,6 +30,7 @@ struct Player {
     float speed = 350;          // Horizontal walking speed (in pixels per seconds)
     int direction = 1;          // 1 when facing right, -1 when facing left
     bool on_ground = true;
+    bool on_platform = false;
 
     // Input hold booleans
     bool holding_left = false;
@@ -40,22 +41,23 @@ struct Player {
     sf::Clock animation_clock;
 
     Player(sf::Vector2f pos, Spritesheet* sp);
+    void reset(sf::Vector2f pos, Spritesheet* sp);
 
     void move(float delta);
     void start_jump();
-    void manage_spritesheet();
+    void manage_spritesheet(bool prev_plat);
     void animate();
     void draw(sf::RenderWindow& window);
 };
 
 
-/////////////////
-// Extern vars //
-/////////////////
+////////////////////////
+// External variables //
+////////////////////////
 
 extern Spritesheet idle;
 extern Spritesheet walking;
 extern Spritesheet jumping;
+extern Spritesheet falling;
 
-extern float ground;
 extern float gravity;

@@ -22,35 +22,49 @@ Player::Player(sf::Vector2f pos, Spritesheet* sp) {
     spritesheet = sp;
 }
 
-void Player::move(float delta) {
-    if (position.y < ground) {
-        on_ground = false;
-        velocity_y += gravity;
-    }
-    else {
-        on_ground = true;
-        position.y = ground;
-    }
+void Player::reset(sf::Vector2f pos, Spritesheet* sp) {
+    position = pos;
+    velocity_y = 0;
+    direction = 1;
+    on_ground = true;
+    on_platform = false;
+    holding_left = false;
+    holding_right = false;
+    holding_jump = false;
+    spritesheet = sp;
+    animation_clock.restart();
+}
 
-    position.y += velocity_y;
+void Player::move(float delta) {
+    if (on_ground || on_platform)
+        velocity_y = 0;
+    else {
+        velocity_y += gravity;
+        position.y += velocity_y;
+    }
 
     if (holding_left) position.x -= speed*delta;
     if (holding_right) position.x += speed*delta;
-    if (holding_jump && on_ground) start_jump();
+    if (holding_jump && (on_ground || on_platform)) start_jump();
 }
 
 void Player::start_jump() {
-    if (on_ground) {
+    if (on_ground || on_platform) {
         spritesheet = &jumping;
         spritesheet->current_frame = 0;
         velocity_y = -20;
+        on_ground = false;
+        on_platform = false;
     }
 }
 
-void Player::manage_spritesheet() {
-    if (on_ground) {
+void Player::manage_spritesheet(bool prev_plat) {
+    if (on_ground || on_platform) {
         if ((holding_left && !holding_right) || (!holding_left && holding_right)) spritesheet = &walking;
         else spritesheet = &idle;
+    }
+    else if (prev_plat && !holding_jump) {
+        spritesheet = &falling;
     }
     else {
         spritesheet = &jumping;
@@ -79,4 +93,10 @@ void Player::draw(sf::RenderWindow& window) {
     sprite.setOrigin({spritesheet->frames[spritesheet->current_frame].size.x / 2.f, static_cast<float>(spritesheet->frames[spritesheet->current_frame].size.y)});
     sprite.setPosition(position);
     window.draw(sprite);
+
+    // Draw the position
+    sf::CircleShape circle(5.f);
+    circle.setFillColor(sf::Color::Green);
+    circle.setPosition(position);
+    window.draw(circle);
 }
