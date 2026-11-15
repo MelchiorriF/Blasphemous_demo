@@ -36,3 +36,10 @@ add_executable(TP3
     Tappa03/player.cpp
 )
 target_link_libraries(TP3 PRIVATE SFML::Graphics SFML::Audio common)
+
+add_executable(TP4
+    Tappa04/main.cpp
+    Tappa04/player.cpp
+    Tappa04/world.cpp
+)
+target_link_libraries(TP4 PRIVATE SFML::Graphics SFML::Audio common)
