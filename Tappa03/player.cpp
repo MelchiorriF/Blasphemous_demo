@@ -93,10 +93,4 @@ void Player::draw(sf::RenderWindow& window) {
     sprite.setOrigin({spritesheet->frames[spritesheet->current_frame].size.x / 2.f, static_cast<float>(spritesheet->frames[spritesheet->current_frame].size.y)});
     sprite.setPosition(position);
     window.draw(sprite);
-
-    // Draw the position
-    sf::CircleShape circle(5.f);
-    circle.setFillColor(sf::Color::Green);
-    circle.setPosition(position);
-    window.draw(circle);
 }

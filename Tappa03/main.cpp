@@ -130,12 +130,6 @@ void Platform::draw(sf::RenderWindow& window) {
     sprite.setScale({2.f, 2.f});
     sprite.setPosition(position);
     window.draw(sprite);
-
-    // Draw the position
-    sf::CircleShape circle(5.f);
-    circle.setFillColor(sf::Color::Red);
-    circle.setPosition(position);
-    window.draw(circle);
 }
 
 ///////////
@@ -206,9 +200,9 @@ void GameState::collisions(sf::Vector2f prev_pos) {
     
     player.on_platform = false;
     for (auto& p : world.platforms) {
-        bool within_x = player.position.x >= p.position.x && player.position.x <= p.position.x + p.size.x;
+        bool within_x = player.position.x >= p.position.x && player.position.x <= p.position.x + p.size.x - 4.0;
         bool crossed_y = prev_pos.y <= p.position.y + 20 && player.position.y >= p.position.y + 20;
-        if (within_x && crossed_y && player.velocity_y >= 0) {
+        if (within_x && crossed_y && player.velocity_y >= 0) {          // The collision happens only if the character is coming from above
             player.on_platform = true;
             player.position.y = p.position.y + 20;
             break;
