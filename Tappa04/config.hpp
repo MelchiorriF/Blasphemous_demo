@@ -1,0 +1,23 @@
+#pragma once
+
+///////////////
+// Libraries //
+///////////////
+
+#include <SFML/Graphics.hpp>
+#include <vector>
+#include <string>
+#include <iostream>
+
+///////////////
+// Constexpr //
+///////////////
+
+inline constexpr const char* window_title = "Blasphemous demo";
+inline constexpr int window_width = 1280;
+inline constexpr int window_height = 864;
+inline constexpr float ground = 715.f;
+inline constexpr float gravity = 1.f;
+
+inline constexpr sf::Vector2f player_starting_position = {window_width/2, ground};
+inline constexpr sf::IntRect bg_dim({6,4}, {640,432});

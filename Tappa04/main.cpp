@@ -1,168 +1,6 @@
-#include "header.hpp"
-
-////////////////////////
-// External variables //
-////////////////////////
-
-float gravity = 1;
-sf::Texture tileset;
-
-Spritesheet idle("assets/sprites/player/idle.png", {
-    sf::IntRect({17,40}, {67,72}),
-    sf::IntRect({529,40}, {67,72}),
-    sf::IntRect({17,168}, {67,72})
-}, true);
-
-Spritesheet walking("assets/sprites/player/walking.png", {
-    sf::IntRect({78,51}, {72,67}),
-    sf::IntRect({150,188}, {73,68}),
-    sf::IntRect({223,59}, {72,67})
-}, true);
-
-Spritesheet jumping("assets/sprites/player/jumping.png", {
-    sf::IntRect({294,58}, {46,79}),
-    sf::IntRect({158,48}, {63,64}),
-    sf::IntRect({0,41}, {67,73}),
-    sf::IntRect({78,47}, {67,72})
-}, false);
-
-Spritesheet falling("assets/sprites/player/jumping.png", {
-    sf::IntRect({0,41}, {67,73}),
-    sf::IntRect({78,47}, {67,72})
-}, true);
-
-//////////////////////
-// Global constants //
-//////////////////////
-
-// Window consts
-const char* window_title = "Blasphemous demo";
-const int window_width = 1280;
-const int window_height = 864;
-const float max_frame_rate = 60;
-
-// World consts
-const float ground = 715;
-
-// Player consts
-const sf::Vector2f player_starting_position = {window_width/2, ground};
-
-// Background consts
-sf::Texture background;
-const sf::IntRect bg_dim({6,4}, {640,432});
-
-/////////////////////
-// Texture loading //
-/////////////////////
-
-void Load() {
-    if (!background.loadFromFile("assets/sprites/other/background.png")) {
-        std::cerr << "Errore nel caricamento del background" << std::endl;
-        exit(1);
-    }
-
-    if (!tileset.loadFromFile("assets/sprites/other/tileset.png")) {
-        std::cerr << "Errore nel caricamento del tileset" << std::endl;
-        exit(1);
-    }
-}
-
-////////////////
-// Background //
-////////////////
-
-struct Background {
-    sf::Sprite bg_sprite;
-
-    Background(sf::IntRect rect);
-
-    void draw(sf::RenderWindow& window);
-};
-
-Background::Background(sf::IntRect rect)
-    : bg_sprite(background) { // Member Initializer List (no empty constructor sf::Sprite)
-    bg_sprite.setTextureRect(rect);
-}
-
-void Background::draw(sf::RenderWindow& window) {
-    bg_sprite.setScale({2.f, 2.f});
-    window.draw(bg_sprite);
-}
-
-///////////////
-// GameState //
-///////////////
-
-struct GameState {
-    Player player = Player(player_starting_position, &idle);
-    Background background = Background(bg_dim);
-    World world;
-    bool focus = false;
-    bool game_running = true;
-
-    void pause_game();
-    void reset_game();
-    //void game_over();
-    void update(float delta);
-    void collisions(sf::Vector2f prev_pos);
-    void level_limits();
-    void draw(sf::RenderWindow& window);
-};
-
-void GameState::pause_game() {
-    game_running = !game_running;
-}
-
-void GameState::reset_game() {
-    player.reset(player_starting_position, &idle);
-}
-
-void GameState::update(float delta) {
-    if (!game_running) return;
-
-    sf::Vector2f prev_pos = player.position;    // The position of the player in the previous frame (needed for collisions)
-    bool prev_plat = player.on_platform;        // The on_platform value of the player in the previous frame (needed to detect falls)
-
-    player.move(delta);
-    player.manage_spritesheet(prev_plat);
-    player.animate();
-
-    collisions(prev_pos);
-}
-
-void GameState::collisions(sf::Vector2f prev_pos) {
-    level_limits();
-    
-    player.on_platform = false;
-    for (auto& p : world.platforms) {
-        bool within_x = player.position.x >= p.position.x && player.position.x <= p.position.x + p.size.x - 4.0;
-        bool crossed_y = prev_pos.y <= p.position.y + 20 && player.position.y >= p.position.y + 20;
-        if (within_x && crossed_y && player.velocity_y >= 0) {          // The collision happens only if the character is coming from above
-            player.on_platform = true;
-            player.position.y = p.position.y + 20;
-            break;
-        }
-    }
-}
-
-void GameState::level_limits() {
-    float sizex = player.spritesheet->frames[player.spritesheet->current_frame].size.x;
-    if (player.position.x - sizex < 0)
-        player.position.x = sizex;
-    if (player.position.x + sizex > window_width)
-        player.position.x = window_width - sizex;
-
-    if (player.position.y > ground) {
-        player.position.y = ground;
-        player.on_ground = true;
-    }
-}
-
-void GameState::draw(sf::RenderWindow& window) {
-    background.draw(window);
-    world.draw(window);
-    player.draw(window);
-}
+#include "config.hpp"
+#include "assets.hpp"
+#include "gamestate.hpp"
 
 ////////////
 // Events //
@@ -174,17 +12,26 @@ void handle_close (sf::RenderWindow& window) {
 }
 
 // Constrain aspect ratio and map always the same portion of the world
-void handle_resize (const sf::Event::Resized& resized, sf::RenderWindow& window) {
-    float aspect = static_cast<float>(window_width)/static_cast<float>(window_height);
+void handle_resize (const sf::Event::Resized& resized, sf::View& view) {
+    float aspect = (float)(window_width)/(float)(window_height);
     sf::Vector2u ws = resized.size;
-    float new_aspect = static_cast<float>(ws.x)/static_cast<float>(ws.y);
-    if (new_aspect < aspect) {
-        ws = {ws.x,static_cast<unsigned>(ws.x/aspect)};
+    float new_aspect = (float)(ws.x)/(float)(ws.y);
+
+    float viewport_width = 1.f;     // Percentage of the window width taken by the game horizontally
+    float viewport_height = 1.f;    // Percentage of the window height taken by the game vertially
+    float viewport_x = 0.f;         // Size of the left & right black bars
+    float viewport_y = 0.f;         // Size of the top & bottom black bars
+
+    if (new_aspect < aspect) {      // If now less wide with same height or higher with same width
+        viewport_height = new_aspect/aspect;
+        viewport_y = (1.f - viewport_height)/2.f;
     }
-    else {
-        ws = {static_cast<unsigned>(ws.y*aspect),ws.y};
+    else {                          // If now less high with same width or wider with same height
+        viewport_width = aspect/new_aspect;
+        viewport_x = (1.f - viewport_width)/2.f;
     }
-    window.setSize(ws);
+
+    view.setViewport(sf::FloatRect({viewport_x, viewport_y}, {viewport_width, viewport_height}));
 }
 
 // Gain focus
@@ -247,32 +94,34 @@ void handle (const sf::Event::KeyReleased& key, GameState& state) {
 template <typename T>
 void handle (T& event, GameState& state) {}
 
-///////////
+//////////
 // Main //
-///////////
+//////////
 
 int main() {
     // Create the window
-    sf::RenderWindow window (sf::VideoMode ({window_width, window_height}), window_title);
-    window.setFramerateLimit (max_frame_rate);
+    sf::RenderWindow window(sf::VideoMode ({window_width, window_height}), window_title);
+    window.setFramerateLimit(60);
     window.setMinimumSize(window.getSize());
     
     // Center the window
     sf::VideoMode desktopMode = sf::VideoMode::getDesktopMode();
-    window.setPosition({(static_cast<int>(desktopMode.size.x) - window_width)/2, (static_cast<int>(desktopMode.size.y) - window_height)/2});
+    window.setPosition({((int)(desktopMode.size.x) - window_width)/2, ((int)(desktopMode.size.y) - window_height)/2});
 
-    // Texture loading, Gamestate and clock
-    Load();
-    GameState state;
+    // Gamestate loads assets
+    Assets assets;
+    GameState state(assets);
+
+    // Clock and view
     sf::Clock game_clock;
     sf::View view = window.getDefaultView();
 
     // Main loop
     while (window.isOpen()) {
         window.handleEvents (
-                            [&window](const sf::Event::Closed&) { handle_close (window); },
-                            [&window](const sf::Event::Resized& event) { handle_resize (event, window); },
-                            [&state] (const auto& event) { handle (event, state); }
+                            [&window](const sf::Event::Closed&) { handle_close(window); },
+                            [&view](const sf::Event::Resized& event) { handle_resize(event, view); },
+                            [&state] (const auto& event) { handle(event, state); }
         );
 
         // Update

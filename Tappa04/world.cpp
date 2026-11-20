@@ -1,6 +1,6 @@
-#include "header.hpp"
+#include "world.hpp"
 
-// platform types
+// Platform types
 const sf::IntRect small_platform({0,228}, {75,48});
 const sf::IntRect big_platform({203,304}, {142,48});
 
@@ -12,12 +12,28 @@ const std::vector<std::pair<bool, sf::Vector2f>> all_platforms = {
     {false, {1000, 250}}
 };
 
+////////////////
+// Background //
+////////////////
+
+Background::Background(Assets& assets) :
+    sprite(assets.background) { // Member Initializer List (no empty constructor sf::Sprite)
+    
+    sprite.setTextureRect(bg_dim);
+    sprite.setScale({2.f, 2.f});
+}
+
+void Background::draw(sf::RenderWindow& window) {
+    window.draw(sprite);
+}
+
 //////////////
 // Platform //
 //////////////
 
-Platform::Platform(bool big, sf::Vector2f pos)
-    : sprite(tileset) { // Member Initializer List (no empty constructor sf::Sprite)
+Platform::Platform(bool big, sf::Vector2f pos, sf::Texture& texture) :
+    sprite(texture) {
+    
     if (big) {
         sprite.setTextureRect(big_platform);
         size = big_platform.size*2;
@@ -39,9 +55,11 @@ void Platform::draw(sf::RenderWindow& window) {
 // World //
 ///////////
 
-World::World() {
+World::World(Assets& my_assets) :
+    assets(my_assets) {
+    
     for (auto& p : all_platforms)
-        platforms.push_back(Platform(p.first, p.second));
+        platforms.push_back(Platform(p.first, p.second, assets.tileset));
 }
 
 void World::draw(sf::RenderWindow& window) {

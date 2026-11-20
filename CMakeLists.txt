@@ -38,8 +38,11 @@ add_executable(TP3
 target_link_libraries(TP3 PRIVATE SFML::Graphics SFML::Audio common)
 
 add_executable(TP4
-    Tappa04/main.cpp
+    Tappa04/assets.cpp
+    Tappa04/gamestate.cpp
     Tappa04/player.cpp
+    Tappa04/spritesheet.cpp
     Tappa04/world.cpp
+    Tappa04/main.cpp
 )
 target_link_libraries(TP4 PRIVATE SFML::Graphics SFML::Audio common)
