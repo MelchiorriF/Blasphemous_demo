@@ -38,4 +38,19 @@ Assets::Assets() :
         std::cerr << "Errore nel caricamento del tileset" << std::endl;
         std::exit(1);
     }
+
+    if (!layer1.loadFromFile("assets/layer1.png")) {
+        std::cerr << "Errore nel caricamento della prima mappa" << std::endl;
+        std::exit(1);
+    }
+
+    if (!layer2.loadFromFile("assets/layer2.png")) {
+        std::cerr << "Errore nel caricamento della seconda mappa" << std::endl;
+        std::exit(1);
+    }
+
+    if (layer1.getSize() != layer2.getSize()) {
+        std::cerr << "Errore: le mappe devono avere le stesse dimensioni" << std::endl;
+        std::exit(1);
+    }
 }

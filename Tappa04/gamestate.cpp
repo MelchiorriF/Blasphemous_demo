@@ -60,7 +60,7 @@ void GameState::level_limits() {
 }
 
 void GameState::draw(sf::RenderWindow& window) {
-    background.draw(window);
+    //TODO background.draw(window);
     world.draw(window);
     player.draw(window);
 }

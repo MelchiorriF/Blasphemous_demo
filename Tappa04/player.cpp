@@ -27,8 +27,8 @@ void Player::move(float delta) {
     if (on_ground || on_platform)
         velocity_y = 0;
     else {
-        velocity_y += gravity;
-        position.y += velocity_y;
+        velocity_y += gravity*delta;
+        position.y += velocity_y*delta;
     }
 
     if (holding_left) position.x -= speed*delta;
@@ -43,7 +43,7 @@ void Player::start_jump() {
     if (on_ground || on_platform) {
         current_sheet = &assets.jumping;
         current_sheet->current_frame = 0;
-        velocity_y = -20;
+        velocity_y = -500;
         on_ground = false;
         on_platform = false;
     }
@@ -79,8 +79,7 @@ void Player::animate() {
 
 void Player::draw(sf::RenderWindow& window) {
     sf::Sprite sprite(current_sheet->texture, current_sheet->frames[current_sheet->current_frame]);
-    if (direction == -1) sprite.setScale({-2.f, 2.f});
-    else sprite.setScale({2.f, 2.f});
+    sprite.setScale({direction*2.f, 2.f});
     sprite.setOrigin({current_sheet->frames[current_sheet->current_frame].size.x / 2.f, (float)current_sheet->frames[current_sheet->current_frame].size.y});
     sprite.setPosition({position.x - direction*30, position.y});
     window.draw(sprite);
