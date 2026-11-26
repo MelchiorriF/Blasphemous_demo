@@ -43,7 +43,7 @@ void Player::start_jump() {
     if (on_ground || on_platform) {
         current_sheet = &assets.jumping;
         current_sheet->current_frame = 0;
-        velocity_y = -500;
+        velocity_y = -850;
         on_ground = false;
         on_platform = false;
     }

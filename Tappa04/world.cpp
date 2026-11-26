@@ -12,21 +12,6 @@ const std::vector<std::pair<bool, sf::Vector2f>> all_platforms = {
     {false, {1000, 250}}
 };
 
-////////////////
-// Background //
-////////////////
-
-Background::Background(Assets& assets) :
-    sprite(assets.background) { // Member Initializer List (no empty constructor sf::Sprite)
-    
-    sprite.setTextureRect(bg_dim);
-    sprite.setScale({2.f, 2.f});
-}
-
-void Background::draw(sf::RenderWindow& window) {
-    window.draw(sprite);
-}
-
 //////////////
 // Platform //
 //////////////
@@ -56,7 +41,8 @@ void Platform::draw(sf::RenderWindow& window) {
 ///////////
 
 World::World(Assets& my_assets) :
-    assets(my_assets) {
+    assets(my_assets),
+    sprite(assets.tileset) {
     
     for (unsigned i = 0; i < assets.layer1.getSize().x; i++) {
         for (unsigned j = 0; j < assets.layer1.getSize().y; j++) {
@@ -78,6 +64,42 @@ int World::generateMap(sf::Color c) {
     if (c == sf::Color::Cyan)       return 6;       // Cyan = right wall down
     if (c == sf::Color::Magenta)    return 7;       // Magenta = 
     return 0;                                       // White = nothing
+}
+
+void World::draw(sf::RenderWindow& window, sf::Vector2f playerPos) {
+    drawBackground(window, playerPos);
+    sf::Vector2f pos = {0,0};
+    for (unsigned i = 0; i < assets.layer1.getSize().x; i++) {
+        for (unsigned j = 0; j < assets.layer1.getSize().y; j++) {
+            decodeLayer1({i, j}, pos, window);
+            decodeLayer2({i, j}, pos, window);
+            pos.y += cell_size*2;
+        }
+        pos.x += cell_size*2;
+        pos.y = 0;
+    }
+
+    for (auto& p : platforms)
+        p.draw(window);
+}
+
+void World::drawBackground(sf::RenderWindow& window, sf::Vector2f playerPos) {
+    sprite.setTextureRect({{302,618},{678,396}});
+    sprite.setScale({4.f, 4.f});
+    sprite.setPosition(playerPos);
+    sprite.setOrigin({339,198});
+    window.draw(sprite);
+    sprite.setOrigin({0,0});
+
+    // TODO: ciclo migliorabile
+    sprite.setTextureRect({{484,146},{526,460}});
+    sprite.setScale({2.f, 2.f});
+    for (float x = -1000; x < 2000; x += 2*526) {
+        for (float y = -1000; y < 1000; y += 2*460) {
+            sprite.setPosition({x,y});
+            window.draw(sprite);
+        }
+    }    
 }
 
 void World::decodeLayer1(sf::Vector2u coords, sf::Vector2f pos, sf::RenderWindow& window) {
@@ -124,7 +146,6 @@ void World::decodeLayer2(sf::Vector2u coords, sf::Vector2f pos, sf::RenderWindow
 }
 
 void World::draw_cell(sf::Vector2f position, sf::IntRect texture_rect, bool flip, sf::RenderWindow& window) {
-    sf::Sprite sprite(assets.tileset);
     if (flip) {
         sprite.setScale({-2.f, 2.f});
         position.x += 2*cell_size;
@@ -133,20 +154,4 @@ void World::draw_cell(sf::Vector2f position, sf::IntRect texture_rect, bool flip
     sprite.setTextureRect(texture_rect);
     sprite.setPosition(position);
     window.draw(sprite);
-}
-
-void World::draw(sf::RenderWindow& window) {
-    sf::Vector2f pos = {0,0};
-    for (unsigned i = 0; i < assets.layer1.getSize().x; i++) {
-        for (unsigned j = 0; j < assets.layer1.getSize().y; j++) {
-            decodeLayer1({i, j}, pos, window);
-            decodeLayer2({i, j}, pos, window);
-            pos.y += cell_size*2;
-        }
-        pos.x += cell_size*2;
-        pos.y = 0;
-    }
-
-    for (auto& p : platforms)
-        p.draw(window);
 }

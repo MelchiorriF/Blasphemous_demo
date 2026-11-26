@@ -28,23 +28,18 @@ Assets::Assets() :
         sf::IntRect({0,41}, {67,73}),
         sf::IntRect({78,47}, {67,72})
     }, true) {
-        
-    if (!background.loadFromFile("assets/sprites/other/background.png")) {
-        std::cerr << "Errore nel caricamento del background" << std::endl;
-        std::exit(1);
-    }
 
-    if (!tileset.loadFromFile("assets/sprites/other/tileset.png")) {
+    if (!tileset.loadFromFile("assets/sprites/level/tileset.png")) {
         std::cerr << "Errore nel caricamento del tileset" << std::endl;
         std::exit(1);
     }
 
-    if (!layer1.loadFromFile("assets/layer1.png")) {
+    if (!layer1.loadFromFile("assets/sprites/level/layer1.png")) {
         std::cerr << "Errore nel caricamento della prima mappa" << std::endl;
         std::exit(1);
     }
 
-    if (!layer2.loadFromFile("assets/layer2.png")) {
+    if (!layer2.loadFromFile("assets/sprites/level/layer2.png")) {
         std::cerr << "Errore nel caricamento della seconda mappa" << std::endl;
         std::exit(1);
     }

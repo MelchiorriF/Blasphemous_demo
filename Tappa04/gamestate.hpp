@@ -11,7 +11,6 @@
 
 struct GameState {
     Player player;
-    Background background;
     World world;
     bool focus = false;
     bool game_running = true;

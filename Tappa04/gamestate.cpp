@@ -6,7 +6,6 @@
 
 GameState::GameState(Assets& assets) :
     player(assets),
-    background(assets),
     world(assets)
 {}
 
@@ -60,7 +59,6 @@ void GameState::level_limits() {
 }
 
 void GameState::draw(sf::RenderWindow& window) {
-    //TODO background.draw(window);
-    world.draw(window);
+    world.draw(window, player.position);
     player.draw(window);
 }
