@@ -18,7 +18,7 @@ inline constexpr int window_width = 1280;
 inline constexpr int window_height = 864;
 
 inline constexpr unsigned cell_size = 32;
-inline constexpr float ground = 14*cell_size*2.f;
+inline constexpr float ground = 12*cell_size*2;
 inline constexpr float gravity = 1500.f;
 
 inline constexpr sf::Vector2f player_starting_position = {window_width/2, ground};

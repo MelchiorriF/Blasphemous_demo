@@ -1,0 +1,39 @@
+#pragma once
+
+#include "config.hpp"
+#include "assets.hpp"
+
+//////////////
+// Platform //
+//////////////
+
+struct Platform {
+    sf::Vector2f position;
+    sf::Sprite sprite;
+    sf::Vector2i size;
+
+    Platform(bool big, sf::Vector2f pos, sf::Texture& texture);
+
+    void draw(sf::RenderWindow& window);
+};
+
+///////////
+// World //
+///////////
+
+struct World {
+    std::vector<Platform> platforms;
+    std::vector<int> layer1;
+    std::vector<int> layer2;
+    Assets& assets;
+    sf::Sprite sprite;
+
+    World(Assets& my_assets);
+
+    int generateMap(sf::Color c);
+    void draw(sf::RenderWindow& window, sf::Vector2f playerPos);
+    void drawBackground(sf::RenderWindow& window, sf::Vector2f playerPos);
+    void decodeLayer1(sf::Vector2u coords, sf::Vector2f pos, sf::RenderWindow& window);
+    void decodeLayer2(sf::Vector2u coords, sf::Vector2f pos, sf::RenderWindow& window);
+    void draw_cell(sf::Vector2f position, sf::IntRect texture_rect, bool flip, sf::RenderWindow& window);
+};

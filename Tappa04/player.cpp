@@ -84,7 +84,7 @@ void Player::draw(sf::RenderWindow& window) {
     sprite.setPosition({position.x - direction*30, position.y});
     window.draw(sprite);
 
-    //TODO
+    /*
     sf::RectangleShape r;
     r.setPosition(collision.position);
     r.setFillColor(sf::Color::Red);
@@ -102,4 +102,5 @@ void Player::draw(sf::RenderWindow& window) {
     c2.setFillColor(sf::Color::Green);
     c2.setRadius(5);
     window.draw(c2);
+    */
 }

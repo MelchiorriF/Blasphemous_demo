@@ -66,12 +66,12 @@ const std::vector<std::pair<bool, sf::Vector2f>> all_platforms = {
 /////////////////////
 
 void Load() {
-    if (!background.loadFromFile("assets/sprites/other/background.png")) {
+    if (!background.loadFromFile("assets/sprites/level/background.png")) {
         std::cerr << "Errore nel caricamento del background" << std::endl;
         exit(1);
     }
 
-    if (!tileset.loadFromFile("assets/sprites/other/tileset.png")) {
+    if (!tileset.loadFromFile("assets/sprites/level/tileset.png")) {
         std::cerr << "Errore nel caricamento del tileset" << std::endl;
         exit(1);
     }
