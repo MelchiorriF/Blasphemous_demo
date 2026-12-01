@@ -56,10 +56,13 @@ void handle (const sf::Event::KeyPressed& key, GameState& state) {
     case sf::Keyboard::Scancode::R:
         state.reset_game();
         break;
-    case sf::Keyboard::Scancode::Left:
+    case sf::Keyboard::Scancode::K:
+        state.player.start_attack();
+        break;
+    case sf::Keyboard::Scancode::A:
         state.player.holding_left = true;
         break;
-    case sf::Keyboard::Scancode::Right:
+    case sf::Keyboard::Scancode::D:
         state.player.holding_right = true;
         break;
     case sf::Keyboard::Scancode::Space:
@@ -76,14 +79,14 @@ void handle (const sf::Event::KeyReleased& key, GameState& state) {
         return;
 
     switch (key.scancode) {
-    case sf::Keyboard::Scancode::Left:
-        state.player.holding_left = false;
-        break;
-    case sf::Keyboard::Scancode::Right:
-        state.player.holding_right = false;
-        break;
     case sf::Keyboard::Scancode::Space:
         state.player.holding_jump = false;
+        break;
+    case sf::Keyboard::Scancode::A:
+        state.player.holding_left = false;
+        break;
+    case sf::Keyboard::Scancode::D:
+        state.player.holding_right = false;
         break;
     default:
         return;

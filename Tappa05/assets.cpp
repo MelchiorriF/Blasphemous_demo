@@ -21,13 +21,19 @@ Assets::Assets() :
         sf::IntRect({294,58}, {46,79}),
         sf::IntRect({158,48}, {63,64}),
         sf::IntRect({0,41}, {67,73}),
-        sf::IntRect({78,47}, {67,72})
+        //TODO sf::IntRect({78,47}, {67,72})
     }, false),
 
     falling("assets/sprites/player/jumping.png", {
-        sf::IntRect({0,41}, {67,73}),
-        sf::IntRect({78,47}, {67,72})
-    }, true) {
+        sf::IntRect({78,47}, {67,72}),
+        sf::IntRect({0,41}, {67,73})        
+    }, true),
+
+    attack("assets/sprites/player/attack.png", {
+        sf::IntRect({0,0}, {68,93}),
+        //TODO sf::IntRect({78,8}, {40,79}),
+        sf::IntRect({122,10},{57,79})
+    }, false) {
 
     if (!tileset.loadFromFile("assets/sprites/level/tileset.png")) {
         std::cerr << "Errore nel caricamento del tileset" << std::endl;

@@ -66,6 +66,30 @@ int World::generateMap(sf::Color c) {
     return 0;                                       // White = nothing
 }
 
+void World::collisions(Player& player, sf::Vector2f prev_pos) {
+    float sizex = player.current_sheet->frames[player.current_sheet->current_frame].size.x;
+    if (player.position.x - sizex < 0)
+        player.position.x = sizex;
+    if (player.position.x + sizex > window_width)
+        player.position.x = window_width - sizex;
+
+    if (player.position.y > ground) {
+        player.position.y = ground;
+        player.on_ground = true;
+    }
+
+    player.on_platform = false;
+    for (auto& p : platforms) {
+        bool within_x = player.collision.position.x + player.collision.size.x >= p.position.x + 6 && player.collision.position.x <= p.position.x + p.size.x - 6;
+        bool crossed_y = prev_pos.y <= p.position.y + 20 && player.position.y >= p.position.y + 20;
+        if (within_x && crossed_y && player.velocity_y >= 0) {          // The collision happens only if the character is coming from above
+            player.on_platform = true;
+            player.position.y = p.position.y + 20;
+            break;
+        }
+    }
+}
+
 void World::draw(sf::RenderWindow& window, sf::Vector2f playerPos) {
     drawBackground(window, playerPos);
     sf::Vector2f pos = {0,0};
@@ -73,9 +97,9 @@ void World::draw(sf::RenderWindow& window, sf::Vector2f playerPos) {
         for (unsigned j = 0; j < assets.layer1.getSize().y; j++) {
             decodeLayer1({i, j}, pos, window);
             decodeLayer2({i, j}, pos, window);
-            pos.y += cell_size*2;
+            pos.y += CELL_SIZE*2;
         }
-        pos.x += cell_size*2;
+        pos.x += CELL_SIZE*2;
         pos.y = 0;
     }
 
@@ -105,22 +129,22 @@ void World::drawBackground(sf::RenderWindow& window, sf::Vector2f playerPos) {
 void World::decodeLayer1(sf::Vector2u coords, sf::Vector2f pos, sf::RenderWindow& window) {
     switch (layer1[coords.x*assets.layer1.getSize().y + coords.y]) {
         case 1:
-            draw_cell(pos, {{286,160},{cell_size,cell_size}}, false, window);   // Ground
+            draw_cell(pos, {{286,160},{CELL_SIZE,CELL_SIZE}}, false, window);   // Ground
             return;
         case 2:
-            draw_cell(pos, {{147,118},{cell_size,cell_size}}, false, window);   // Pavement
+            draw_cell(pos, {{147,118},{CELL_SIZE,CELL_SIZE}}, false, window);   // Pavement
             return;
         case 3:
-            draw_cell(pos, {{282,51},{cell_size,cell_size}}, true, window);     // Left wall
+            draw_cell(pos, {{282,51},{CELL_SIZE,CELL_SIZE}}, true, window);     // Left wall
             return;
         case 4:
-            draw_cell(pos, {{282,51},{cell_size,cell_size}}, false, window);    // Right wall
+            draw_cell(pos, {{282,51},{CELL_SIZE,CELL_SIZE}}, false, window);    // Right wall
             return;
         case 5:
-            draw_cell(pos, {{80,160},{cell_size,cell_size}}, true, window);     // Left wall down
+            draw_cell(pos, {{80,160},{CELL_SIZE,CELL_SIZE}}, true, window);     // Left wall down
             return;
         case 6:
-            draw_cell(pos, {{80,160},{cell_size,cell_size}}, false, window);    // Right wall down
+            draw_cell(pos, {{80,160},{CELL_SIZE,CELL_SIZE}}, false, window);    // Right wall down
             return;
         default:
             return;
@@ -130,15 +154,15 @@ void World::decodeLayer1(sf::Vector2u coords, sf::Vector2f pos, sf::RenderWindow
 void World::decodeLayer2(sf::Vector2u coords, sf::Vector2f pos, sf::RenderWindow& window) {
     switch (layer2[coords.x*assets.layer2.getSize().y + coords.y]) {
         case 1:
-            draw_cell(pos, {{147,150},{cell_size,8}}, false, window);           // Underpavement
+            draw_cell(pos, {{147,150},{CELL_SIZE,8}}, false, window);           // Underpavement
             return;
         case 2:
-            draw_cell(pos, {{147,150},{cell_size,8}}, false, window);
-            draw_cell(pos, {{289,204},{cell_size,20}}, false, window);           // Rose left
+            draw_cell(pos, {{147,150},{CELL_SIZE,8}}, false, window);
+            draw_cell(pos, {{289,204},{CELL_SIZE,20}}, false, window);           // Rose left
             return;
         case 3:
-            draw_cell(pos, {{147,150},{cell_size,8}}, false, window);
-            draw_cell(pos, {{321,205},{cell_size,20}}, false, window);           // Rose right
+            draw_cell(pos, {{147,150},{CELL_SIZE,8}}, false, window);
+            draw_cell(pos, {{321,205},{CELL_SIZE,20}}, false, window);           // Rose right
             return;
         default:
             return;
@@ -148,7 +172,7 @@ void World::decodeLayer2(sf::Vector2u coords, sf::Vector2f pos, sf::RenderWindow
 void World::draw_cell(sf::Vector2f position, sf::IntRect texture_rect, bool flip, sf::RenderWindow& window) {
     if (flip) {
         sprite.setScale({-2.f, 2.f});
-        position.x += 2*cell_size;
+        position.x += 2*CELL_SIZE;
     }
     else sprite.setScale({2.f, 2.f});
     sprite.setTextureRect(texture_rect);

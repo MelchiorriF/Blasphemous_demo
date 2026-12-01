@@ -16,10 +16,11 @@ struct Player {
     bool on_ground = true;
     bool on_platform = false;
 
-    // Input hold booleans
+    // Input booleans
     bool holding_left = false;
     bool holding_right = false;
     bool holding_jump = false;
+    bool can_attack = true;
 
     Assets& assets;
     Spritesheet* current_sheet = &assets.idle;
@@ -30,7 +31,7 @@ struct Player {
     void reset();
     void move(float delta);
     void start_jump();
-    void manage_spritesheet(bool prev_plat);
+    void start_attack();
     void animate();
     void draw(sf::RenderWindow& window);
 };
