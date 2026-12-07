@@ -60,23 +60,46 @@ int World::generateMap(sf::Color c) {
     if (c == sf::Color::Red)        return 2;       // Red = pavement / rose left
     if (c == sf::Color::Green)      return 3;       // Green = left wall / rose right
     if (c == sf::Color::Blue)       return 4;       // Blue = right wall
-    if (c == sf::Color::Yellow)     return 5;       // Yellow = left wall down
-    if (c == sf::Color::Cyan)       return 6;       // Cyan = right wall down
+    if (c == sf::Color::Yellow)     return 5;       // Yellow = left wall fading down
+    if (c == sf::Color::Cyan)       return 6;       // Cyan = right wall fading down
     if (c == sf::Color::Magenta)    return 7;       // Magenta = 
     return 0;                                       // White = nothing
 }
 
-void World::collisions(Player& player, sf::Vector2f prev_pos) {
-    float sizex = player.current_sheet->frames[player.current_sheet->current_frame].size.x;
-    if (player.position.x - sizex < 0)
-        player.position.x = sizex;
-    if (player.position.x + sizex > window_width)
-        player.position.x = window_width - sizex;
+sf::Vector2u World::getBlockCoords(sf::Vector2f point) {
+    sf::Vector2u block{0,0};
+    while (point.x > 2*CELL_SIZE) {
+        point.x -= 2*CELL_SIZE;
+        block.x++;
+    }
+    while (point.y >= 2*CELL_SIZE) {
+        point.y -= 2*CELL_SIZE;
+        block.y++;
+    }
+    return block;
+}
 
-    if (player.position.y > ground) {
-        player.position.y = ground;
+void World::collisions(Player& player, sf::Vector2f prev_pos) {
+    
+    sf::Vector2u left_block = getBlockCoords(player.collision.position);
+    sf::Vector2u right_block = getBlockCoords({player.collision.position.x + player.collision.size.x, player.collision.position.y});
+
+    int aux = assets.layer1.getSize().y;
+
+    if ((player.holding_right && layer1[right_block.x*aux + right_block.y-1] != 0) ||
+    (player.holding_left && layer1[left_block.x*aux + left_block.y-1] != 0)) {
+
+        player.position.x = prev_pos.x;
+        player.collision.position.x = prev_pos.x - player.collision.size.x/2;
+        left_block = getBlockCoords(player.collision.position);
+        right_block = getBlockCoords({player.collision.position.x + player.collision.size.x, player.collision.position.y});
+    }
+
+    if (layer1[left_block.x*aux + left_block.y] != 0 || layer1[right_block.x*aux + right_block.y] != 0) {
+        player.position.y = 2*CELL_SIZE*left_block.y;
         player.on_ground = true;
     }
+    else player.on_ground = false;
 
     player.on_platform = false;
     for (auto& p : platforms) {

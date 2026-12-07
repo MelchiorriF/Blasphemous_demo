@@ -11,7 +11,7 @@ Player::Player(Assets& my_assets) :
 
 void Player::reset() {
     position = player_starting_position;
-    collision = {{position.x - 35, position.y}, {70, 4}};
+    collision = {{position.x - collision.size.x/2, position.y}, {collision.size.x, 4}};
     velocity_y = 0;
     direction = 1;
     on_ground = true;
@@ -39,8 +39,7 @@ void Player::move(float delta) {
     if (holding_left) position.x -= speed*delta;
     if (holding_right) position.x += speed*delta;
 
-    if (direction == 1) collision.position = {position.x - 35, position.y};
-    else collision.position = {position.x - collision.size.x + 35, position.y};
+    collision.position = {position.x - collision.size.x/2, position.y};
 }
 
 void Player::start_jump() {

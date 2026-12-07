@@ -32,6 +32,7 @@ struct World {
     World(Assets& my_assets);
 
     int generateMap(sf::Color c);
+    sf::Vector2u getBlockCoords(sf::Vector2f point);
     void collisions(Player& player, sf::Vector2f prev_pos);
     void draw(sf::RenderWindow& window, sf::Vector2f playerPos);
     void drawBackground(sf::RenderWindow& window, sf::Vector2f playerPos);

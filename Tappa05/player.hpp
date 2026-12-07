@@ -13,6 +13,7 @@ struct Player {
     float velocity_y = 0;       // To handle jumps
     float speed = 350;          // Horizontal walking speed (in pixels per seconds)
     int direction = 1;          // 1 when facing right, -1 when facing left
+
     bool on_ground = true;
     bool on_platform = false;
 
