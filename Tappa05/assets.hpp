@@ -17,6 +17,7 @@ struct Assets {
     Spritesheet jumping;
     Spritesheet falling;
     Spritesheet attack;
+    Spritesheet death;
 
     Assets();
 };

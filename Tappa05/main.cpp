@@ -128,7 +128,7 @@ int main() {
         );
 
         // Update
-        view.setCenter(state.player.position);
+        view.setCenter({static_cast<int>(state.player.position.x), static_cast<int>(state.player.position.y)});
         window.setView(view);
         state.update(game_clock.restart().asSeconds());
 

@@ -20,11 +20,14 @@ void Player::reset() {
     holding_right = false;
     holding_jump = false;
     can_attack = true;
+    is_dying = false;
     current_sheet = &assets.idle;
     animation_clock.restart();
 }
 
 void Player::move(float delta) {
+    if (is_dying) return;
+
     if (holding_jump && (on_ground || on_platform)) start_jump();
 
     if (on_ground || on_platform) {
@@ -63,17 +66,29 @@ void Player::start_attack() {
     }
 }
 
-void Player::animate() {
-    // Set the direction
-    if (holding_left && !holding_right) direction = -1;
-    else if (!holding_left && holding_right) direction = 1;
-
-    // Get the right spritesheet if not airborne, or if just fell from platform
-    if (on_ground || on_platform) {
-        if ((holding_left && !holding_right) || (!holding_left && holding_right)) current_sheet = &assets.walking;
-        else current_sheet = &assets.idle;
+void Player::die() {
+    if (!is_dying) {
+        is_dying = true;
+        current_sheet = &assets.death;
+        current_sheet->current_frame = 0;
+        animation_clock.restart();
     }
-    else if (current_sheet != &assets.jumping && current_sheet != &assets.attack) current_sheet = &assets.falling;
+}
+
+void Player::animate() {
+    
+    if (!is_dying) {
+        // Set the direction
+        if (holding_left && !holding_right) direction = -1;
+        else if (!holding_left && holding_right) direction = 1;
+        
+        // Get the right spritesheet if not airborne, or if just fell from platform
+        if (on_ground || on_platform) {
+            if ((holding_left && !holding_right) || (!holding_left && holding_right)) current_sheet = &assets.walking;
+            else current_sheet = &assets.idle;
+        }
+        else if (current_sheet != &assets.jumping && current_sheet != &assets.attack) current_sheet = &assets.falling;
+    }
     
     // Animate (proceed to the next frame, handling looping)
     if (animation_clock.getElapsedTime().asSeconds() > 0.25) {
@@ -99,6 +114,7 @@ void Player::draw(sf::RenderWindow& window) {
     window.draw(sprite);
 
     //TODO remove
+    /*
     sf::RectangleShape r;
     r.setPosition(collision.position);
     r.setFillColor(sf::Color::Red);
@@ -125,4 +141,5 @@ void Player::draw(sf::RenderWindow& window) {
     c3.setOrigin({5,5});
     c3.setRadius(5);
     window.draw(c3);
+    */
 }

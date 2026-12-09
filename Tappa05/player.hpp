@@ -22,6 +22,7 @@ struct Player {
     bool holding_right = false;
     bool holding_jump = false;
     bool can_attack = true;
+    bool is_dying = false;
 
     Assets& assets;
     Spritesheet* current_sheet = &assets.idle;
@@ -33,6 +34,7 @@ struct Player {
     void move(float delta);
     void start_jump();
     void start_attack();
+    void die();
     void animate();
     void draw(sf::RenderWindow& window);
 };

@@ -4,12 +4,12 @@
 const sf::IntRect small_platform({0,228}, {75,48});
 const sf::IntRect big_platform({203,304}, {142,48});
 
-// Element positioning
+// TODO Element positioning
 const std::vector<std::pair<bool, sf::Vector2f>> all_platforms = {
-    {true, {500, 520}},
-    {false, {350 , 360}},
-    {true, {600, 250}},
-    {false, {1000, 250}}
+//    {true, {500, 520}},
+//    {false, {350 , 360}},
+//    {true, {600, 250}},
+//    {false, {1000, 250}}
 };
 
 //////////////
@@ -57,12 +57,15 @@ World::World(Assets& my_assets) :
 
 int World::generateMap(sf::Color c) {
     if (c == sf::Color::Black)      return 1;       // Black = ground / underpavement
-    if (c == sf::Color::Red)        return 2;       // Red = pavement / rose left
-    if (c == sf::Color::Green)      return 3;       // Green = left wall / rose right
-    if (c == sf::Color::Blue)       return 4;       // Blue = right wall
-    if (c == sf::Color::Yellow)     return 5;       // Yellow = left wall fading down
-    if (c == sf::Color::Cyan)       return 6;       // Cyan = right wall fading down
-    if (c == sf::Color::Magenta)    return 7;       // Magenta = 
+    if (c == sf::Color::Red)        return 2;       // Red = pavement / rose1
+    if (c == sf::Color::Green)      return 3;       // Green = left wall / rose2
+    if (c == sf::Color::Blue)       return 4;       // Blue = right wall / left wall fading down
+    if (c == sf::Color::Yellow)     return 5;       // Yellow = ??? / right wall fading down
+    if (c == sf::Color::Cyan)       return 6;       // Cyan = ???
+    if (c == sf::Color::Magenta)    return 7;       // Magenta = left ledge
+    if (c == sf::Color(127,127,127))return 8;       // Grey = right ledge
+    if (c == sf::Color(150,100,50)) return 9;       // Brown1 = spikes1 / spikesbase1
+    if (c == sf::Color(150,100,51)) return 10;      // Brown2 = spikes2 / spikesbase2
     return 0;                                       // White = nothing
 }
 
@@ -81,22 +84,34 @@ sf::Vector2u World::getBlockCoords(sf::Vector2f point) {
 
 void World::collisions(Player& player, sf::Vector2f prev_pos) {
     
+    // Compute the coordinates of the left and right collision points in the grid of the level
     sf::Vector2u left_block = getBlockCoords(player.collision.position);
     sf::Vector2u right_block = getBlockCoords({player.collision.position.x + player.collision.size.x, player.collision.position.y});
 
     int aux = assets.layer1.getSize().y;
 
-    if ((player.holding_right && layer1[right_block.x*aux + right_block.y-1] != 0) ||
-    (player.holding_left && layer1[left_block.x*aux + left_block.y-1] != 0)) {
+    // Left and right collision detection
+    if ((player.holding_left && layer1[left_block.x*aux + left_block.y-1] != 0) ||
+        (player.holding_right && layer1[right_block.x*aux + right_block.y-1] != 0)) {
 
+        // Revert the illegal movement and its collision
         player.position.x = prev_pos.x;
         player.collision.position.x = prev_pos.x - player.collision.size.x/2;
+        // Compute the corrected block coordinates of the collision points (for ground collision detection)
         left_block = getBlockCoords(player.collision.position);
         right_block = getBlockCoords({player.collision.position.x + player.collision.size.x, player.collision.position.y});
     }
 
-    if (layer1[left_block.x*aux + left_block.y] != 0 || layer1[right_block.x*aux + right_block.y] != 0) {
-        player.position.y = 2*CELL_SIZE*left_block.y;
+    // Spikes detection
+    if (layer1[left_block.x*aux + left_block.y] == 9 || layer1[left_block.x*aux + left_block.y] == 10) {
+        player.position.y = 2*CELL_SIZE*(left_block.y+1) + 25;
+        player.die();
+    }
+
+    // Ground collision detection
+    if (!player.is_dying && player.velocity_y >= 0 && (layer1[left_block.x*aux + left_block.y] != 0 || layer1[right_block.x*aux + right_block.y] != 0)) {
+        // Fix the vertical position and handle the on_ground boolean
+        player.position.y = 2*CELL_SIZE*left_block.y + 15;
         player.on_ground = true;
     }
     else player.on_ground = false;
@@ -152,22 +167,32 @@ void World::drawBackground(sf::RenderWindow& window, sf::Vector2f playerPos) {
 void World::decodeLayer1(sf::Vector2u coords, sf::Vector2f pos, sf::RenderWindow& window) {
     switch (layer1[coords.x*assets.layer1.getSize().y + coords.y]) {
         case 1:
-            draw_cell(pos, {{286,160},{CELL_SIZE,CELL_SIZE}}, false, window);   // Ground
+            draw_cell(pos, {{286,160},{CELL_SIZE,CELL_SIZE}}, false, window);
             return;
         case 2:
-            draw_cell(pos, {{147,118},{CELL_SIZE,CELL_SIZE}}, false, window);   // Pavement
+            draw_cell(pos, {{147,118},{CELL_SIZE,CELL_SIZE}}, false, window);
             return;
         case 3:
-            draw_cell(pos, {{282,51},{CELL_SIZE,CELL_SIZE}}, true, window);     // Left wall
+            draw_cell(pos, {{282,51},{CELL_SIZE,CELL_SIZE}}, true, window);
             return;
         case 4:
-            draw_cell(pos, {{282,51},{CELL_SIZE,CELL_SIZE}}, false, window);    // Right wall
+            draw_cell(pos, {{282,51},{CELL_SIZE,CELL_SIZE}}, false, window);
             return;
         case 5:
-            draw_cell(pos, {{80,160},{CELL_SIZE,CELL_SIZE}}, true, window);     // Left wall down
             return;
         case 6:
-            draw_cell(pos, {{80,160},{CELL_SIZE,CELL_SIZE}}, false, window);    // Right wall down
+            return;
+        case 7:
+            draw_cell(pos, {{358,3},{CELL_SIZE,CELL_SIZE}}, false, window);
+            return;
+        case 8:
+            draw_cell(pos, {{393,3},{CELL_SIZE,CELL_SIZE}}, false, window);
+            return;
+        case 9:
+            draw_cell(pos, {{391,70},{CELL_SIZE,CELL_SIZE}}, false, window);
+            return;
+        case 10:
+            draw_cell(pos, {{423,70},{CELL_SIZE,CELL_SIZE}}, false, window);
             return;
         default:
             return;
@@ -177,15 +202,33 @@ void World::decodeLayer1(sf::Vector2u coords, sf::Vector2f pos, sf::RenderWindow
 void World::decodeLayer2(sf::Vector2u coords, sf::Vector2f pos, sf::RenderWindow& window) {
     switch (layer2[coords.x*assets.layer2.getSize().y + coords.y]) {
         case 1:
-            draw_cell(pos, {{147,150},{CELL_SIZE,8}}, false, window);           // Underpavement
+            draw_cell(pos, {{147,150},{CELL_SIZE,8}}, false, window);
             return;
         case 2:
             draw_cell(pos, {{147,150},{CELL_SIZE,8}}, false, window);
-            draw_cell(pos, {{289,204},{CELL_SIZE,20}}, false, window);           // Rose left
+            draw_cell(pos, {{289,204},{CELL_SIZE,20}}, false, window);
             return;
         case 3:
             draw_cell(pos, {{147,150},{CELL_SIZE,8}}, false, window);
-            draw_cell(pos, {{321,205},{CELL_SIZE,20}}, false, window);           // Rose right
+            draw_cell(pos, {{321,205},{CELL_SIZE,20}}, false, window);
+            return;
+        case 4:
+            draw_cell(pos, {{80,160},{CELL_SIZE,CELL_SIZE}}, true, window);
+            return;
+        case 5:
+            draw_cell(pos, {{80,160},{CELL_SIZE,CELL_SIZE}}, false, window);
+            return;
+        case 6:
+            return;
+        case 7:
+            return;
+        case 8:
+            return;
+        case 9:
+            draw_cell(pos, {{391,102},{CELL_SIZE,CELL_SIZE}}, false, window);
+            return;
+        case 10:
+            draw_cell(pos, {{423,102},{CELL_SIZE,CELL_SIZE}}, false, window);
             return;
         default:
             return;
