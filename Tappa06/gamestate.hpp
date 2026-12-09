@@ -1,0 +1,24 @@
+#pragma once
+
+#include "config.hpp"
+#include "assets.hpp"
+#include "player.hpp"
+#include "world.hpp"
+
+///////////////
+// GameState //
+///////////////
+
+struct GameState {
+    Player player;
+    World world;
+    bool focus = false;
+    bool game_running = true;
+
+    GameState(Assets& assets);
+
+    void pause_game();
+    void reset_game();
+    void update(float delta);
+    void draw(sf::RenderWindow& window);
+};

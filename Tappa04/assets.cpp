@@ -34,12 +34,12 @@ Assets::Assets() :
         std::exit(1);
     }
 
-    if (!layer1.loadFromFile("assets/sprites/level/layer1.png")) {
+    if (!layer1.loadFromFile("assets/sprites/level/map/TP4_layer1.png")) {
         std::cerr << "Errore nel caricamento della prima mappa" << std::endl;
         std::exit(1);
     }
 
-    if (!layer2.loadFromFile("assets/sprites/level/layer2.png")) {
+    if (!layer2.loadFromFile("assets/sprites/level/map/TP4_layer2.png")) {
         std::cerr << "Errore nel caricamento della seconda mappa" << std::endl;
         std::exit(1);
     }
