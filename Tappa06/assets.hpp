@@ -9,6 +9,7 @@
 
 struct Assets {
     sf::Texture tileset;
+    sf::Texture vortex;
     sf::Image layer1;
     sf::Image layer2;
 

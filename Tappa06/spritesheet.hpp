@@ -13,4 +13,6 @@ struct Spritesheet {
     unsigned current_frame = 0;
 
     Spritesheet(std::string path, std::vector<sf::IntRect> frames, bool looping);
+    
+    void next_frame();
 };

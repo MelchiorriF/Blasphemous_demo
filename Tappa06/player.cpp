@@ -92,16 +92,11 @@ void Player::animate() {
     
     // Animate (proceed to the next frame, handling looping)
     if (animation_clock.getElapsedTime().asSeconds() > 0.25) {
-        if (current_sheet->looping) {
-            current_sheet->current_frame = (current_sheet->current_frame + 1) % current_sheet->frames.size();
-        }
-        else if (current_sheet->current_frame < current_sheet->frames.size()-1) {
-            current_sheet->current_frame++;
-        }
         // Set the spriteshet to falling if a jump or attack just finished
-        else if (current_sheet == &assets.jumping || current_sheet == &assets.attack) {
+        if ((current_sheet == &assets.jumping || current_sheet == &assets.attack) && current_sheet->current_frame == current_sheet->frames.size()-1) {
             current_sheet = &assets.falling;
         }
+        current_sheet->next_frame();
         animation_clock.restart();
     }
 }

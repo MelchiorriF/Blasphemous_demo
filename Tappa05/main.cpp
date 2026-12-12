@@ -97,6 +97,14 @@ void handle (const sf::Event::KeyReleased& key, GameState& state) {
 template <typename T>
 void handle (T& event, GameState& state) {}
 
+///////////////
+// Auxiliary //
+///////////////
+
+float round(float x) {
+    return static_cast<int>(x+0.5);
+}
+
 //////////
 // Main //
 //////////
@@ -128,7 +136,7 @@ int main() {
         );
 
         // Update
-        view.setCenter({static_cast<int>(state.player.position.x), static_cast<int>(state.player.position.y)});
+        view.setCenter({round(state.player.position.x), round(state.player.position.y)});
         window.setView(view);
         state.update(game_clock.restart().asSeconds());
 

@@ -46,6 +46,11 @@ Assets::Assets() :
         std::exit(1);
     }
 
+    if (!vortex.loadFromFile("assets/sprites/level/vortex.png")) {
+        std::cerr << "Errore nel caricamento del vortice" << std::endl;
+        std::exit(1);
+    }
+
     if (!layer1.loadFromFile("assets/sprites/level/map/TP6_layer1.png")) {
         std::cerr << "Errore nel caricamento della prima mappa" << std::endl;
         std::exit(1);

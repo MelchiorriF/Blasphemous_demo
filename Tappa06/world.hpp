@@ -18,12 +18,26 @@ struct Platform {
     void draw(sf::RenderWindow& window);
 };
 
+////////////
+// Vortex //
+////////////
+
+struct Vortex {
+    sf::Sprite sprite;
+    bool usable = true;
+
+    Vortex(sf::Vector2f pos, sf::Texture& texture);
+
+    void draw(sf::RenderWindow& window);
+};
+
 ///////////
 // World //
 ///////////
 
 struct World {
     std::vector<Platform> platforms;
+    std::vector<Vortex> vortexes;
     std::vector<int> layer1;
     std::vector<int> layer2;
     Assets& assets;

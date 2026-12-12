@@ -13,9 +13,9 @@ void handle_close (sf::RenderWindow& window) {
 
 // Constrain aspect ratio and map always the same portion of the world
 void handle_resize (const sf::Event::Resized& resized, sf::View& view) {
-    float aspect = (float)(window_width)/(float)(window_height);
+    float aspect = static_cast<float>(window_width)/static_cast<float>(window_height);
     sf::Vector2u ws = resized.size;
-    float new_aspect = (float)(ws.x)/(float)(ws.y);
+    float new_aspect = static_cast<float>(ws.x)/static_cast<float>(ws.y);
 
     float viewport_width = 1.f;     // Percentage of the window width taken by the game horizontally
     float viewport_height = 1.f;    // Percentage of the window height taken by the game vertially
@@ -97,6 +97,14 @@ void handle (const sf::Event::KeyReleased& key, GameState& state) {
 template <typename T>
 void handle (T& event, GameState& state) {}
 
+///////////////
+// Auxiliary //
+///////////////
+
+float round(float x) {
+    return static_cast<int>(x+0.5);
+}
+
 //////////
 // Main //
 //////////
@@ -109,7 +117,7 @@ int main() {
     
     // Center the window
     sf::VideoMode desktopMode = sf::VideoMode::getDesktopMode();
-    window.setPosition({((int)(desktopMode.size.x) - window_width)/2, ((int)(desktopMode.size.y) - window_height)/2});
+    window.setPosition({(static_cast<int>(desktopMode.size.x) - window_width)/2, (static_cast<int>(desktopMode.size.y) - window_height)/2});
 
     // Gamestate loads assets
     Assets assets;
@@ -127,9 +135,11 @@ int main() {
                             [&state] (const auto& event) { handle(event, state); }
         );
 
-        // Update
-        view.setCenter({static_cast<int>(state.player.position.x), static_cast<int>(state.player.position.y)});
+        // Move view (to integer values)
+        view.setCenter({round(state.player.position.x), round(state.player.position.y)});
         window.setView(view);
+
+        // Update
         state.update(game_clock.restart().asSeconds());
 
         // Clear, draw, display
