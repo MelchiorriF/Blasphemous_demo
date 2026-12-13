@@ -29,9 +29,7 @@ Assets::Assets() :
     }, true),
 
     attack("assets/sprites/player/attack.png", {
-        sf::IntRect({0,0}, {68,93}),
-        //TODO sf::IntRect({78,8}, {40,79}),
-        sf::IntRect({122,10},{57,79})
+        sf::IntRect({0,0},{172,62})
     }, false),
     
     death("assets/sprites/player/death.png", {

@@ -24,7 +24,8 @@ void GameState::update(float delta) {
 
     player.move(delta);
     player.animate();
-
+    
+    world.animate();
     world.collisions(player, prev_pos);
 }
 

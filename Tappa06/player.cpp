@@ -12,6 +12,7 @@ Player::Player(Assets& my_assets) :
 void Player::reset() {
     position = player_starting_position;
     collision = {{position.x - collision.size.x/2, position.y}, {collision.size.x, 4}};
+    hitbox = {{position.x, position.y-120},{145, 100}};
     velocity_y = 0;
     direction = 1;
     on_ground = true;
@@ -43,13 +44,16 @@ void Player::move(float delta) {
     if (holding_right) position.x += speed*delta;
 
     collision.position = {position.x - collision.size.x/2, position.y};
+    if (direction == 1) hitbox.position.x = position.x;
+    else hitbox.position.x = position.x-hitbox.size.x;
+    hitbox.position.y = position.y-120;
 }
 
 void Player::start_jump() {
     if (on_ground || on_platform) {
         current_sheet = &assets.jumping;
         current_sheet->current_frame = 0;
-        velocity_y = -850;
+        velocity_y = -jump_height;
         on_ground = false;
         on_platform = false;
         can_attack = true;
@@ -111,30 +115,24 @@ void Player::draw(sf::RenderWindow& window) {
     //TODO remove
     /*
     sf::RectangleShape r;
-    r.setPosition(collision.position);
-    r.setFillColor(sf::Color::Red);
-    r.setSize(collision.size);
+    r.setPosition(hitbox.position);
+    r.setOutlineThickness(1);
+    r.setOutlineColor(sf::Color::Red);
+    r.setFillColor(sf::Color::Transparent);
+    r.setSize(hitbox.size);
     window.draw(r);
 
     sf::CircleShape c1;
     c1.setPosition(position);
-    c1.setFillColor(sf::Color::Blue);
+    c1.setFillColor(sf::Color::Yellow);
     c1.setOrigin({5,5});
     c1.setRadius(5);
     window.draw(c1);
 
-    sf::CircleShape c2;
-    c2.setPosition({position.x - direction*34, position.y});
-    c2.setFillColor(sf::Color::Green);
-    c2.setOrigin({5,5});
-    c2.setRadius(5);
-    window.draw(c2);
-
-    sf::CircleShape c3;
-    c3.setPosition(collision.position);
-    c3.setFillColor(sf::Color::Yellow);
-    c3.setOrigin({5,5});
-    c3.setRadius(5);
-    window.draw(c3);
+    sf::RectangleShape b;
+    b.setPosition(collision.position);
+    b.setFillColor(sf::Color::Blue);
+    b.setSize(collision.size);
+    window.draw(b);
     */
 }

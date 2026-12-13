@@ -10,6 +10,7 @@
 struct Player {
     sf::Vector2f position = player_starting_position;
     sf::FloatRect collision = {{position.x - 35, position.y}, {70, 4}};
+    sf::FloatRect hitbox = {{position.x, position.y-120},{145, 100}};
     float velocity_y = 0;       // To handle jumps
     float speed = 350;          // Horizontal walking speed (in pixels per seconds)
     int direction = 1;          // 1 when facing right, -1 when facing left
