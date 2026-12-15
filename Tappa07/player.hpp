@@ -22,11 +22,12 @@ struct Player {
     bool holding_left = false;
     bool holding_right = false;
     bool holding_jump = false;
+    bool holding_attack = false;
     bool can_attack = true;
-    bool is_dying = false;
+    bool locked_animation = true;
 
     Assets& assets;
-    Spritesheet* current_sheet = &assets.idle;
+    Spritesheet* current_sheet = &assets.respawn;
     sf::Clock animation_clock;
 
     Player(Assets& my_assets);

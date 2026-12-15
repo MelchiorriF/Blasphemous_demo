@@ -5,6 +5,7 @@
 ///////////////
 
 #include <SFML/Graphics.hpp>
+#include <cmath>
 #include <vector>
 #include <string>
 #include <iostream>

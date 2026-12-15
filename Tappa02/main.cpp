@@ -256,6 +256,7 @@ int main() {
 
     // Gamestate and clock
     GameState state;
+    state.focus = window.hasFocus();
     sf::Clock game_clock;
 
     // Main loop

@@ -97,14 +97,6 @@ void handle (const sf::Event::KeyReleased& key, GameState& state) {
 template <typename T>
 void handle (T& event, GameState& state) {}
 
-///////////////
-// Auxiliary //
-///////////////
-
-float round(float x) {
-    return static_cast<int>(x+0.5);
-}
-
 //////////
 // Main //
 //////////
@@ -122,6 +114,7 @@ int main() {
     // Gamestate loads assets
     Assets assets;
     GameState state(assets);
+    state.focus = window.hasFocus();
 
     // Clock and view
     sf::Clock game_clock;
@@ -136,7 +129,7 @@ int main() {
         );
 
         // Update
-        view.setCenter({round(state.player.position.x), round(state.player.position.y)});
+        view.setCenter({std::round(state.player.position.x), std::round(state.player.position.y)});
         window.setView(view);
         state.update(game_clock.restart().asSeconds());
 

@@ -50,9 +50,6 @@ void handle (const sf::Event::KeyPressed& key, GameState& state) {
         return;
 
     switch (key.scancode) {
-    case sf::Keyboard::Scancode::Escape:
-        state.pause_game();
-        break;
     case sf::Keyboard::Scancode::R:
         state.reset_game();
         break;
@@ -79,14 +76,17 @@ void handle (const sf::Event::KeyReleased& key, GameState& state) {
         return;
 
     switch (key.scancode) {
-    case sf::Keyboard::Scancode::Space:
-        state.player.holding_jump = false;
+    case sf::Keyboard::Scancode::K:
+        state.player.holding_attack = false;
         break;
     case sf::Keyboard::Scancode::A:
         state.player.holding_left = false;
         break;
     case sf::Keyboard::Scancode::D:
         state.player.holding_right = false;
+        break;
+    case sf::Keyboard::Scancode::Space:
+        state.player.holding_jump = false;
         break;
     default:
         return;
@@ -97,14 +97,6 @@ void handle (const sf::Event::KeyReleased& key, GameState& state) {
 template <typename T>
 void handle (T& event, GameState& state) {}
 
-///////////////
-// Auxiliary //
-///////////////
-
-float round(float x) {
-    return static_cast<int>(x+0.5);
-}
-
 //////////
 // Main //
 //////////
@@ -112,9 +104,9 @@ float round(float x) {
 int main() {
     // Create the window
     sf::RenderWindow window(sf::VideoMode ({window_width, window_height}), window_title);
-    window.setFramerateLimit(60);
+    window.setVerticalSyncEnabled(true);
     window.setMinimumSize(window.getSize());
-    
+
     // Center the window
     sf::VideoMode desktopMode = sf::VideoMode::getDesktopMode();
     window.setPosition({(static_cast<int>(desktopMode.size.x) - window_width)/2, (static_cast<int>(desktopMode.size.y) - window_height)/2});
@@ -122,6 +114,7 @@ int main() {
     // Gamestate loads assets
     Assets assets;
     GameState state(assets);
+    state.focus = window.hasFocus();
 
     // Clock and view
     sf::Clock game_clock;
@@ -135,12 +128,12 @@ int main() {
                             [&state] (const auto& event) { handle(event, state); }
         );
 
-        // Move view (to integer values)
-        view.setCenter({round(state.player.position.x), round(state.player.position.y)});
-        window.setView(view);
-
         // Update
         state.update(game_clock.restart().asSeconds());
+
+        // Move view (to integer values)
+        view.setCenter({std::round(state.player.position.x), std::round(state.player.position.y)});
+        window.setView(view);
 
         // Clear, draw, display
         window.clear(sf::Color::Black);

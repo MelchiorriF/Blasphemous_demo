@@ -119,8 +119,12 @@ void World::collisions(Player& player, sf::Vector2f prev_pos) {
     int aux = assets.layer1.getSize().y;
 
     // Left and right collision detection
-    if ((player.holding_left && layer1[left_block.x*aux + left_block.y-1] != 0) ||
-        (player.holding_right && layer1[right_block.x*aux + right_block.y-1] != 0)) {
+    if ((player.on_ground &&
+        ((player.holding_left && layer1[left_block.x*aux + left_block.y-1] != 0) ||
+        (player.holding_right && layer1[right_block.x*aux + right_block.y-1] != 0))) ||
+        (!player.on_ground &&
+        ((player.holding_left && layer1[left_block.x*aux + left_block.y] != 0) ||
+        (player.holding_right && layer1[right_block.x*aux + right_block.y] != 0))))  {
 
         // Revert the illegal movement and the player's collision
         player.position.x = prev_pos.x;
@@ -137,7 +141,7 @@ void World::collisions(Player& player, sf::Vector2f prev_pos) {
     }
 
     // Ground collision detection
-    if (!player.is_dying && player.velocity_y >= 0 && (layer1[left_block.x*aux + left_block.y] != 0 || layer1[right_block.x*aux + right_block.y] != 0)) {
+    if (!player.locked_animation && player.velocity_y >= 0 && (layer1[left_block.x*aux + left_block.y] != 0 || layer1[right_block.x*aux + right_block.y] != 0)) {
         // Fix the vertical position and handle the on_ground boolean
         player.position.y = 2*CELL_SIZE*left_block.y + 15;
         player.on_ground = true;
@@ -164,6 +168,7 @@ void World::collisions(Player& player, sf::Vector2f prev_pos) {
                 if (player.hitbox.contains(v_center)) {
                     player.velocity_y = -jump_height;
                     player.can_attack = true;
+                    assets.vortex_sound.play();
                     v.hit();
                     animation_clock.restart();
                 }

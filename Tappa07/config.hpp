@@ -5,6 +5,8 @@
 ///////////////
 
 #include <SFML/Graphics.hpp>
+#include <SFML/Audio.hpp>
+#include <cmath>
 #include <vector>
 #include <string>
 #include <iostream>
@@ -21,7 +23,7 @@ inline constexpr unsigned CELL_SIZE = 32;
 // Physics and player
 inline constexpr float gravity = 1750.f;
 inline constexpr float jump_height = 850.f;
-inline constexpr sf::Vector2f player_starting_position = {window_width/2, 16*CELL_SIZE*2};
+inline constexpr sf::Vector2f player_starting_position = {window_width/2, 16*CELL_SIZE*2+15};
 
 // World elements
 const std::vector<std::pair<bool, sf::Vector2f>> all_platforms = {

@@ -329,6 +329,7 @@ int main() {
     // Texture loading, Gamestate and clock
     Load();
     GameState state;
+    state.focus = window.hasFocus();
     sf::Clock game_clock;
 
     // Main loop

@@ -37,7 +37,26 @@ Assets::Assets() :
         sf::IntRect({204,0}, {95,85}),
         sf::IntRect({309,0}, {95,85}),
         sf::IntRect({495,0}, {95,85})
-    }, false) {
+    }, false),
+
+    respawn("assets/sprites/player/respawn.png", {
+        sf::IntRect({4*128,0}, {128,248}),
+        sf::IntRect({7*128,0}, {128,248}),
+        sf::IntRect({0,256}, {128,248}),
+        sf::IntRect({3*128,256}, {128,248}),
+        sf::IntRect({6*128,256}, {128,248}),
+        sf::IntRect({0,2*256}, {128,248}),
+        sf::IntRect({6*128,2*256}, {128,248}),
+        sf::IntRect({128,3*256}, {128,248}),
+        sf::IntRect({7*128,3*256}, {128,248}),
+        sf::IntRect({0,4*256}, {128,248})
+    }, false),
+    
+    jump_sound(jump_sound_buffer),
+    attack_sound(attack_sound_buffer),
+    vortex_sound(vortex_sound_buffer),
+    death_sound(death_sound_buffer)
+    {
 
     if (!tileset.loadFromFile("assets/sprites/level/tileset.png")) {
         std::cerr << "Errore nel caricamento del tileset" << std::endl;
@@ -61,6 +80,31 @@ Assets::Assets() :
 
     if (layer1.getSize() != layer2.getSize()) {
         std::cerr << "Errore: le mappe devono avere le stesse dimensioni" << std::endl;
+        std::exit(1);
+    }
+
+    if (!jump_sound_buffer.loadFromFile("assets/audio/jump_sound.wav")) {
+        std::cerr << "Errore nel caricamento del suono del salto" << std::endl;
+        std::exit(1);
+    }
+
+    if (!attack_sound_buffer.loadFromFile("assets/audio/attack_sound.wav")) {
+        std::cerr << "Errore nel caricamento del suono dell'attacco" << std::endl;
+        std::exit(1);
+    }
+
+    if (!vortex_sound_buffer.loadFromFile("assets/audio/vortex_sound.wav")) {
+        std::cerr << "Errore nel caricamento del suono del vortice" << std::endl;
+        std::exit(1);
+    }
+
+    if (!death_sound_buffer.loadFromFile("assets/audio/death_sound.wav")) {
+        std::cerr << "Errore nel caricamento del suono della morte" << std::endl;
+        std::exit(1);
+    }
+
+    if (!game_music.openFromFile("assets/audio/music_loop.wav")) {
+        std::cerr << "Errore nel caricamento del suono della musica di gioco" << std::endl;
         std::exit(1);
     }
 }

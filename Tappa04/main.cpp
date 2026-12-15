@@ -111,6 +111,7 @@ int main() {
     // Gamestate loads assets
     Assets assets;
     GameState state(assets);
+    state.focus = window.hasFocus();
 
     // Clock and view
     sf::Clock game_clock;

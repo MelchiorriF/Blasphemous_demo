@@ -7,7 +7,10 @@
 GameState::GameState(Assets& assets) :
     player(assets),
     world(assets)
-{}
+{
+    assets.game_music.setLooping(true);
+    assets.game_music.play();
+}
 
 void GameState::pause_game() {
     game_running = !game_running;
