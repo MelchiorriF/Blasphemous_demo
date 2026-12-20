@@ -16,29 +16,31 @@
 ///////////////
 
 // Window and UI
-inline constexpr const char* window_title = "Blasphemous demo";
-inline constexpr int window_width = 1280;
-inline constexpr int window_height = 720;
-inline constexpr sf::Vector2f timer_position = {10.f, 10.f};
+inline constexpr const char* WINDOW_TITLE = "Blasphemous demo";
+inline constexpr int WINDOW_WIDTH = 1280;
+inline constexpr int WINDOW_HEIGHT = 720;
+inline constexpr float ASPECT = static_cast<float>(WINDOW_WIDTH)/static_cast<float>(WINDOW_HEIGHT);
+inline constexpr sf::Vector2f TIMER_POSITION = {10.f, 10.f};
 
 // Physics and player
 inline constexpr unsigned CELL_SIZE = 32;
-inline constexpr float gravity = 1750.f;
-inline constexpr float jump_height = 850.f;
-inline constexpr sf::Vector2f player_starting_position = {window_width/2, 16*CELL_SIZE*2+15};
+inline constexpr float GRAVITY = 1750.f;
+inline constexpr float JUMP_HEIGH = 850.f;
+inline constexpr float SPEED = 350.f;
+inline constexpr sf::Vector2f PLAYER_STARTING_POS = {WINDOW_WIDTH/2, 16*CELL_SIZE*2+15};
 
 ////////////////////
 // World elements //
 ////////////////////
 
 // Platforms
-const std::vector<std::pair<bool, sf::Vector2f>> all_platforms = {
+const std::vector<std::pair<bool, sf::Vector2f>> ALL_PLATFORMS = {
     {false, {50*CELL_SIZE*2, 13*CELL_SIZE*2}},
     {true, {58*CELL_SIZE*2, 7*CELL_SIZE*2+32}},
     {false, {56*CELL_SIZE*2-25, 5*CELL_SIZE*2}},
 };
 
 // Vortexes
-const std::vector<sf::Vector2f> all_vortexes = {
+const std::vector<sf::Vector2f> ALL_VORTEXES = {
     {60*CELL_SIZE*2-10, 9*CELL_SIZE*2}
 };

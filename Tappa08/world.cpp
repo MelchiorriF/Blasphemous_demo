@@ -4,9 +4,11 @@
 // Platform //
 //////////////
 
-Platform::Platform(bool big, sf::Vector2f pos, sf::Texture& texture) :
-    sprite(texture) {
-    
+Platform::Platform(bool big, sf::Texture& texture, sf::Vector2f position) :
+    sprite(texture),
+    position(position)
+{
+    // Load the right sprite
     if (big) {
         sprite.setTextureRect(sf::IntRect({203,304},{142,48}));
         size = sf::Vector2i({2*142,2*48});
@@ -15,12 +17,11 @@ Platform::Platform(bool big, sf::Vector2f pos, sf::Texture& texture) :
         sprite.setTextureRect(sf::IntRect({0,228},{75,48}));
         size = sf::Vector2i({2*75,2*48});
     }
-    position = pos;
+    sprite.setScale({2.f, 2.f});
+    sprite.setPosition(position);
 }
 
 void Platform::draw(sf::RenderTarget& target) {
-    sprite.setScale({2.f, 2.f});
-    sprite.setPosition(position);
     target.draw(sprite);
 }
 
@@ -28,20 +29,22 @@ void Platform::draw(sf::RenderTarget& target) {
 // Vortex //
 ////////////
 
-Vortex::Vortex(sf::Vector2f pos, sf::Texture& texture) :
-    sprite(texture) {
-
-    position = pos;
+Vortex::Vortex(sf::Texture& texture, sf::Vector2f position) :
+    sprite(texture),
+    position(position)
+{
     sprite.setScale({3.f, 3.f});
     sprite.setPosition(position);
     sprite.setTextureRect(sf::IntRect({0,0},{15,15}));
 }
 
+// Change the sprite and update the check boolean
 void Vortex::hit() {
     sprite.setTextureRect(sf::IntRect({0,30},{15,15}));
     usable = false;
 }
 
+// Spin the sprite
 void Vortex::animate() {
     rotate = !rotate;
     if (usable) {
@@ -64,8 +67,9 @@ void Vortex::draw(sf::RenderTarget& target) {
 
 World::World(Assets& my_assets) :
     assets(my_assets),
-    sprite(assets.tileset) {
-    
+    sprite(assets.tileset)
+{    
+    // Populate vectors layer1 and layer2
     for (unsigned i = 0; i < assets.layer1.getSize().x; i++) {
         for (unsigned j = 0; j < assets.layer1.getSize().y; j++) {
             layer1.push_back(generateMap(assets.layer1.getPixel({i, j})));
@@ -73,13 +77,16 @@ World::World(Assets& my_assets) :
         }
     }
 
-    for (auto& p : all_platforms)
-        platforms.push_back(Platform(p.first, p.second, assets.tileset));
+    // Create all platforms
+    for (auto& p : ALL_PLATFORMS)
+        platforms.push_back(Platform(p.first, assets.tileset, p.second));
 
-    for (auto& v : all_vortexes)
-        vortexes.push_back(Vortex(v, assets.vortex));
+    // Create all vortexes
+    for (auto& v : ALL_VORTEXES)
+        vortexes.push_back(Vortex(assets.vortex, v));
 }
 
+// Convert the pixel color in the image to the integer to store in the vector
 int World::generateMap(sf::Color c) {
     if (c == sf::Color::Black)      return 1;       // Black = ground / underpavement
     if (c == sf::Color::Red)        return 2;       // Red = pavement / rose1
@@ -97,6 +104,7 @@ int World::generateMap(sf::Color c) {
     return 0;                                       // White = nothing
 }
 
+// Convert a point into the coordinates of the map pixel it is inside of
 sf::Vector2u World::getBlockCoords(sf::Vector2f point) {
     sf::Vector2u block{0,0};
     while (point.x > 2*CELL_SIZE) {
@@ -110,15 +118,16 @@ sf::Vector2u World::getBlockCoords(sf::Vector2f point) {
     return block;
 }
 
+// Check all collisions affecting the player
 void World::collisions(Player& player, sf::Vector2f prev_pos) {
-    
     // Compute the coordinates of the left and right collision points in the grid of the level
     sf::Vector2u left_block = getBlockCoords(player.collision.position);
     sf::Vector2u right_block = getBlockCoords({player.collision.position.x + player.collision.size.x, player.collision.position.y});
 
+    // To access vectors as matrixes
     int aux = assets.layer1.getSize().y;
 
-    // Left and right collision detection
+    // Left and right collision detection (grounded and in free fall)
     if ((player.on_ground &&
         ((player.holding_left && layer1[left_block.x*aux + left_block.y-1] != 0) ||
         (player.holding_right && layer1[right_block.x*aux + right_block.y-1] != 0))) ||
@@ -129,6 +138,7 @@ void World::collisions(Player& player, sf::Vector2f prev_pos) {
         // Revert the illegal movement and the player's collision
         player.position.x = prev_pos.x;
         player.collision.position.x = prev_pos.x - player.collision.size.x/2;
+
         // Compute the corrected block coordinates of the collision points (for ground collision detection)
         left_block = getBlockCoords(player.collision.position);
         right_block = getBlockCoords({player.collision.position.x + player.collision.size.x, player.collision.position.y});
@@ -154,21 +164,23 @@ void World::collisions(Player& player, sf::Vector2f prev_pos) {
     for (auto& p : platforms) {
         bool within_x = player.collision.position.x + player.collision.size.x >= p.position.x + 6 && player.collision.position.x <= p.position.x + p.size.x - 6;
         bool crossed_y = prev_pos.y <= p.position.y + 20 && player.position.y >= p.position.y + 20;
-        if (within_x && crossed_y && player.velocity_y >= 0) {          // The collision happens only if the character is coming from above
+        // The collision happens only if the character is coming from above
+        if (within_x && crossed_y && player.velocity_y >= 0) {
             player.on_platform = true;
             player.position.y = p.position.y + 20;
         }
     }
 
-    // Vortex collision detection
+    // Vortex collision detection (triggers a double jump)
     if (player.current_sheet == &assets.attack) {
         for (auto& v : vortexes) {
             if (v.usable) {
                 sf::Vector2f v_center = {v.position.x+15, v.position.y+15};
+                // Check if the center of the vortex is inside the hitbox of the attack
                 if (player.hitbox.contains(v_center)) {
-                    player.velocity_y = -jump_height;
-                    player.can_attack = true;
                     assets.vortex_sound.play();
+                    player.velocity_y = -JUMP_HEIGH;
+                    player.can_attack = true;
                     v.hit();
                     animation_clock.restart();
                 }
@@ -177,6 +189,7 @@ void World::collisions(Player& player, sf::Vector2f prev_pos) {
     }
 }
 
+// Animates the vortexes spinning
 void World::animate() {
     if (animation_clock.getElapsedTime().asSeconds() > 0.25) {
         for (auto& v : vortexes) {
@@ -187,7 +200,6 @@ void World::animate() {
 }
 
 void World::draw(sf::RenderTarget& target, sf::Vector2f playerPos) {
-    // Sun and clouds behind the level, then windows
     drawBackground(target, playerPos);
 
     // Decode both matrixes to draw tiles
@@ -209,6 +221,7 @@ void World::draw(sf::RenderTarget& target, sf::Vector2f playerPos) {
         v.draw(target);
 }
 
+// Draws the sun and clouds behind the level, then the windows
 void World::drawBackground(sf::RenderTarget& target, sf::Vector2f playerPos) {
     // Draw the sky
     sprite.setTextureRect({{302,618},{678,396}});
@@ -232,6 +245,7 @@ void World::drawBackground(sf::RenderTarget& target, sf::Vector2f playerPos) {
     }
 }
 
+// Draw a tile accordingly to the content of layer1
 void World::decodeLayer1(sf::Vector2u coords, sf::Vector2f pos, sf::RenderTarget& target) {
     switch (layer1[coords.x*assets.layer1.getSize().y + coords.y]) {
         case 1:
@@ -279,6 +293,7 @@ void World::decodeLayer1(sf::Vector2u coords, sf::Vector2f pos, sf::RenderTarget
     }
 }
 
+// Draw a tile accordingly to the content of layer2
 void World::decodeLayer2(sf::Vector2u coords, sf::Vector2f pos, sf::RenderTarget& target) {
     switch (layer2[coords.x*assets.layer2.getSize().y + coords.y]) {
         case 1:
@@ -327,6 +342,7 @@ void World::decodeLayer2(sf::Vector2u coords, sf::Vector2f pos, sf::RenderTarget
     }
 }
 
+// Auxilliary function to draw a single tile
 void World::draw_cell(sf::Vector2f position, sf::IntRect texture_rect, bool flip, sf::RenderTarget& target) {
     if (flip) {
         sprite.setScale({-2.f, 2.f});

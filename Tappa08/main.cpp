@@ -11,9 +11,9 @@ void handle_close (sf::RenderWindow& window) {
     window.close();
 }
 
-// Constrain aspect ratio and map always the same portion of the world
-void handle_resize (const sf::Event::Resized& resized, sf::View& view) {
-    float aspect = static_cast<float>(window_width)/static_cast<float>(window_height);
+// Constrain aspect ratio using letteboxing to map always the same portion of the world
+void handle_resize (const sf::Event::Resized& resized, sf::View& window_view) {
+    // Compute the new aspect ratio
     sf::Vector2u new_size = resized.size;
     float new_aspect = static_cast<float>(new_size.x)/static_cast<float>(new_size.y);
 
@@ -22,17 +22,17 @@ void handle_resize (const sf::Event::Resized& resized, sf::View& view) {
     float viewport_x = 0.f;         // Size of the left & right black bars
     float viewport_y = 0.f;         // Size of the top & bottom black bars
 
-    if (new_aspect > aspect) {      // If now too wide
-        viewport_width = aspect/new_aspect;
+    if (new_aspect > ASPECT) {      // If now too wide
+        viewport_width = ASPECT/new_aspect;
         viewport_x = (1.f - viewport_width)/2.f;
     }
     else {                          // If now too high
-        viewport_height = new_aspect/aspect;
+        viewport_height = new_aspect/ASPECT;
         viewport_y = (1.f - viewport_height)/2.f;
     }
 
     sf::FloatRect new_viewport({viewport_x, viewport_y}, {viewport_width, viewport_height});
-    view.setViewport(new_viewport);
+    window_view.setViewport(new_viewport);
 }
 
 // Gain focus
@@ -47,22 +47,26 @@ void handle (const sf::Event::FocusLost&, GameState& state) {
 
 // Keyboard input press handle
 void handle (const sf::Event::KeyPressed& key, GameState& state) {
-    if (!state.focus)
-        return;
+    if (!state.focus) return;
 
     switch (key.scancode) {
+    // R -> reset game
     case sf::Keyboard::Scancode::R:
         state.reset_game();
         break;
+    // K -> jumping attack
     case sf::Keyboard::Scancode::K:
         state.player.start_attack();
         break;
+    // A -> move left
     case sf::Keyboard::Scancode::A:
         state.player.holding_left = true;
         break;
+    // D -> move right
     case sf::Keyboard::Scancode::D:
         state.player.holding_right = true;
         break;
+    // Space -> jump
     case sf::Keyboard::Scancode::Space:
         state.player.holding_jump = true;
         break;
@@ -73,8 +77,7 @@ void handle (const sf::Event::KeyPressed& key, GameState& state) {
 
 // Keyboard input release handle
 void handle (const sf::Event::KeyReleased& key, GameState& state) {
-    if (!state.focus)
-        return;
+    if (!state.focus) return;
 
     switch (key.scancode) {
     case sf::Keyboard::Scancode::K:
@@ -104,16 +107,15 @@ void handle (T& event, GameState& state) {}
 
 int main() {
     // Create the window
-    sf::RenderWindow window(sf::VideoMode ({window_width, window_height}), window_title);
-    window.setVerticalSyncEnabled(true);
-    window.setMinimumSize(window.getSize());
+    sf::RenderWindow window(sf::VideoMode ({WINDOW_WIDTH, WINDOW_HEIGHT}), WINDOW_TITLE);
+    window.setVerticalSyncEnabled(true);    // Adjust framerate to monitor's refresh rate
 
     // Center the window
     sf::VideoMode desktopMode = sf::VideoMode::getDesktopMode();
-    window.setPosition({(static_cast<int>(desktopMode.size.x) - window_width)/2, (static_cast<int>(desktopMode.size.y) - window_height)/2});
+    window.setPosition({(static_cast<int>(desktopMode.size.x) - WINDOW_WIDTH)/2, (static_cast<int>(desktopMode.size.y) - WINDOW_HEIGHT)/2});
 
     // Create the offscreen canvas (to always render in native resolution)
-    sf::RenderTexture canvas({window_width, window_height});
+    sf::RenderTexture canvas({WINDOW_WIDTH, WINDOW_HEIGHT});
     canvas.setSmooth(false);    // Avoid pixel rounding
 
     // Load assets and create the gamestate
@@ -123,8 +125,8 @@ int main() {
 
     // Main clock and views
     sf::Clock game_clock;
-    sf::View canvas_view = canvas.getDefaultView();    // Camera to draw on the canvas
-    sf::View window_view = window.getDefaultView(); // Camera to draw the canvas on the window
+    sf::View canvas_view = canvas.getDefaultView(); // Camera to draw on the canvas
+    sf::View window_view = window.getDefaultView(); // Camera to draw canvas and UI on the window
 
     // Main loop
     while (window.isOpen()) {

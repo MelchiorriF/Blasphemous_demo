@@ -8,12 +8,12 @@
 // Platform //
 //////////////
 
-struct Platform {
-    sf::Vector2f position;
+struct Platform {    
     sf::Sprite sprite;
+    sf::Vector2f position;
     sf::Vector2i size;
 
-    Platform(bool big, sf::Vector2f pos, sf::Texture& texture);
+    Platform(bool big, sf::Texture& texture, sf::Vector2f position);
 
     void draw(sf::RenderTarget& target);
 };
@@ -23,12 +23,12 @@ struct Platform {
 ////////////
 
 struct Vortex {
-    sf::Vector2f position;
     sf::Sprite sprite;
+    sf::Vector2f position;
     bool rotate = false;
     bool usable = true;
 
-    Vortex(sf::Vector2f pos, sf::Texture& texture);
+    Vortex(sf::Texture& texture, sf::Vector2f position);
 
     void hit();
     void animate();
@@ -40,13 +40,17 @@ struct Vortex {
 ///////////
 
 struct World {
-    std::vector<Platform> platforms;
-    std::vector<Vortex> vortexes;
-    std::vector<int> layer1;
-    std::vector<int> layer2;
     Assets& assets;
     sf::Sprite sprite;
     sf::Clock animation_clock;
+
+    // World elements
+    std::vector<Platform> platforms;
+    std::vector<Vortex> vortexes;
+
+    // Map
+    std::vector<int> layer1;
+    std::vector<int> layer2;
 
     World(Assets& my_assets);
 

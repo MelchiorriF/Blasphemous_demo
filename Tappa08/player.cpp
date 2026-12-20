@@ -9,26 +9,35 @@ Player::Player(Assets& my_assets) :
     assets(my_assets)
 {}
 
+// Teleport back to the start
 void Player::reset() {
-    position = player_starting_position;
+    current_sheet = &assets.respawn;
+    current_sheet->current_frame = 0;
+    animation_clock.restart();
+
+    position = PLAYER_STARTING_POS;
     collision = {{position.x - collision.size.x/2, position.y}, {collision.size.x, 4}};
     hitbox = {{position.x-10, position.y-120},{155, 100}};
-    velocity_y = 0;
+    
     direction = 1;
-    on_ground = true;
-    on_platform = false;
-    step_sound = true;
+
     holding_left = false;
     holding_right = false;
     holding_jump = false;
     holding_attack = false;
+
+    velocity_y = 0;
+    on_ground = true;
+    on_platform = false;
+
+    step_index = 0;
+    step_sound = true;
+    
     can_attack = true;
     locked_animation = true;
-    current_sheet = &assets.respawn;
-    current_sheet->current_frame = 0;
-    animation_clock.restart();
 }
 
+// Move the player according to inputs held
 void Player::move(float delta) {
     if (locked_animation) return;
 
@@ -45,68 +54,75 @@ void Player::move(float delta) {
         }
     }
     else {
-        velocity_y += gravity*delta;
+        // Free fall
+        velocity_y += GRAVITY*delta;
         position.y += velocity_y*delta;
     }
 
-    if (holding_left) position.x -= speed*delta;
-    if (holding_right) position.x += speed*delta;
+    // Move left and right
+    if (holding_left) position.x -= SPEED*delta;
+    if (holding_right) position.x += SPEED*delta;
 
+    // Update the position of collisions and hitbox
     collision.position = {position.x - collision.size.x/2, position.y};
-    if (direction == 1) hitbox.position.x = position.x-10;
-    else hitbox.position.x = position.x+10-hitbox.size.x;
-    hitbox.position.y = position.y-120;
+    if (direction == 1) hitbox.position = {position.x-10, position.y-120};
+    else hitbox.position = {position.x+10-hitbox.size.x, position.y-120};
 }
 
+// Change animation, play sound effect, add vertical velocity and change check booleans
 void Player::start_jump() {
     if (on_ground || on_platform) {
         assets.jump_sound.play();
-        current_sheet = &assets.jumping;
-        current_sheet->current_frame = 0;
-        velocity_y = -jump_height;
+        velocity_y = -JUMP_HEIGH;
         on_ground = false;
         on_platform = false;
         can_attack = true;
+        current_sheet = &assets.jumping;
+        current_sheet->current_frame = 0;
         animation_clock.restart();
     }
 }
 
+// Change animation, play sound effect and change check booleans
 void Player::start_attack() {
     if (!on_ground && !on_platform && can_attack && !holding_attack) {
+        assets.attack_sound.play();
         can_attack = false;
         holding_attack = true;
-        assets.attack_sound.play();
         current_sheet = &assets.attack;
         current_sheet->current_frame = 0;
         animation_clock.restart();
     }
 }
 
+// Change animation, play sound effect and change check booleans
 void Player::die() {
     if (!locked_animation) {
-        locked_animation = true;
         assets.death_sound.play();
+        locked_animation = true;
         current_sheet = &assets.death;
         current_sheet->current_frame = 0;
         animation_clock.restart();
     }
 }
 
+// Proceed to the next frame of the animation or change animation
 void Player::animate() {
     if (!locked_animation) {
         // Set the direction
         if (holding_left && !holding_right) direction = -1;
         else if (!holding_left && holding_right) direction = 1;
         
-        // Get the right spritesheet if not airborne, or if just fell from platform
+        // Get the right spritesheet if not airborne
         if (on_ground || on_platform) {
             if ((holding_left && !holding_right) || (!holding_left && holding_right)) current_sheet = &assets.walking;
             else current_sheet = &assets.idle;
         }
+        // Get the right spritesheet if falling
         else if (current_sheet != &assets.jumping && current_sheet != &assets.attack) current_sheet = &assets.falling;
     }
     
-    // Animate (proceed to the next frame, handling looping)
+    // Proceed to the next frame
     if (animation_clock.getElapsedTime().asSeconds() > 0.25) {
         step_sound = true;
         if (current_sheet->current_frame == current_sheet->frames.size()-1) {
@@ -125,6 +141,7 @@ void Player::animate() {
     }
 }
 
+// Draw the player on the canvas
 void Player::draw(sf::RenderTarget& target) {
     sf::Sprite sprite(current_sheet->texture, current_sheet->frames[current_sheet->current_frame]);
     sprite.setScale({direction*2.f, 2.f});
