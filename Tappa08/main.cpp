@@ -14,24 +14,25 @@ void handle_close (sf::RenderWindow& window) {
 // Constrain aspect ratio and map always the same portion of the world
 void handle_resize (const sf::Event::Resized& resized, sf::View& view) {
     float aspect = static_cast<float>(window_width)/static_cast<float>(window_height);
-    sf::Vector2u ws = resized.size;
-    float new_aspect = static_cast<float>(ws.x)/static_cast<float>(ws.y);
+    sf::Vector2u new_size = resized.size;
+    float new_aspect = static_cast<float>(new_size.x)/static_cast<float>(new_size.y);
 
     float viewport_width = 1.f;     // Percentage of the window width taken by the game horizontally
     float viewport_height = 1.f;    // Percentage of the window height taken by the game vertially
     float viewport_x = 0.f;         // Size of the left & right black bars
     float viewport_y = 0.f;         // Size of the top & bottom black bars
 
-    if (new_aspect < aspect) {      // If now less wide with same height or higher with same width
-        viewport_height = new_aspect/aspect;
-        viewport_y = (1.f - viewport_height)/2.f;
-    }
-    else {                          // If now less high with same width or wider with same height
+    if (new_aspect > aspect) {      // If now too wide
         viewport_width = aspect/new_aspect;
         viewport_x = (1.f - viewport_width)/2.f;
     }
+    else {                          // If now too high
+        viewport_height = new_aspect/aspect;
+        viewport_y = (1.f - viewport_height)/2.f;
+    }
 
-    view.setViewport(sf::FloatRect({viewport_x, viewport_y}, {viewport_width, viewport_height}));
+    sf::FloatRect new_viewport({viewport_x, viewport_y}, {viewport_width, viewport_height});
+    view.setViewport(new_viewport);
 }
 
 // Gain focus
@@ -111,33 +112,43 @@ int main() {
     sf::VideoMode desktopMode = sf::VideoMode::getDesktopMode();
     window.setPosition({(static_cast<int>(desktopMode.size.x) - window_width)/2, (static_cast<int>(desktopMode.size.y) - window_height)/2});
 
-    // Gamestate loads assets
+    // Create the offscreen canvas (to always render in native resolution)
+    sf::RenderTexture canvas({window_width, window_height});
+    canvas.setSmooth(false);    // Avoid pixel rounding
+
+    // Load assets and create the gamestate
     Assets assets;
     GameState state(assets);
     state.focus = window.hasFocus();
 
-    // Clock and view
+    // Main clock and views
     sf::Clock game_clock;
-    sf::View view = window.getDefaultView();
+    sf::View canvas_view = canvas.getDefaultView();    // Camera to draw on the canvas
+    sf::View window_view = window.getDefaultView(); // Camera to draw the canvas on the window
 
     // Main loop
     while (window.isOpen()) {
         window.handleEvents (
                             [&window](const sf::Event::Closed&) { handle_close(window); },
-                            [&view](const sf::Event::Resized& event) { handle_resize(event, view); },
+                            [&window_view](const sf::Event::Resized& event) { handle_resize(event, window_view); },
                             [&state] (const auto& event) { handle(event, state); }
         );
 
         // Update
         state.update(game_clock.restart().asSeconds());
 
-        // Move view (to integer values)
-        view.setCenter({std::round(state.player.position.x), std::round(state.player.position.y)});
-        window.setView(view);
+        // Render everything on the canvas
+        canvas_view.setCenter({std::round(state.player.position.x), std::round(state.player.position.y)});
+        canvas.setView(canvas_view);
+        canvas.clear(sf::Color::Black);
+        state.draw(canvas);
+        canvas.display();
 
-        // Clear, draw, display
+        // Draw the canvas on the actual window (adding letterboxing)
         window.clear(sf::Color::Black);
-        state.draw(window);
+        window.setView(window_view);
+        sf::Sprite canvas_sprite(canvas.getTexture());
+        window.draw(canvas_sprite);
         window.display();
     }
 }

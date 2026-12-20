@@ -125,34 +125,10 @@ void Player::animate() {
     }
 }
 
-void Player::draw(sf::RenderWindow& window) {
+void Player::draw(sf::RenderTarget& target) {
     sf::Sprite sprite(current_sheet->texture, current_sheet->frames[current_sheet->current_frame]);
     sprite.setScale({direction*2.f, 2.f});
     sprite.setOrigin({current_sheet->frames[current_sheet->current_frame].size.x / 2.f, static_cast<float>(current_sheet->frames[current_sheet->current_frame].size.y)});
     sprite.setPosition({position.x - direction*30, position.y});
-    window.draw(sprite);
-
-    //TODO remove
-    /*
-    sf::RectangleShape r;
-    r.setPosition(hitbox.position);
-    r.setOutlineThickness(1);
-    r.setOutlineColor(sf::Color::Red);
-    r.setFillColor(sf::Color::Transparent);
-    r.setSize(hitbox.size);
-    window.draw(r);
-
-    sf::CircleShape c1;
-    c1.setPosition(position);
-    c1.setFillColor(sf::Color::Yellow);
-    c1.setOrigin({5,5});
-    c1.setRadius(5);
-    window.draw(c1);
-
-    sf::RectangleShape b;
-    b.setPosition(collision.position);
-    b.setFillColor(sf::Color::Blue);
-    b.setSize(collision.size);
-    window.draw(b);
-    */
+    target.draw(sprite);
 }

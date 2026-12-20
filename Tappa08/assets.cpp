@@ -68,6 +68,11 @@ Assets::Assets() :
         std::exit(1);
     }
 
+    if (!timer_background.loadFromFile("assets/sprites/UI/timer_background.png")) {
+        std::cerr << "Errore nel caricamento del timer" << std::endl;
+        std::exit(1);
+    }
+
     if (!layer1.loadFromFile("assets/sprites/level/map/TP7_layer1.png")) {
         std::cerr << "Errore nel caricamento della prima mappa" << std::endl;
         std::exit(1);

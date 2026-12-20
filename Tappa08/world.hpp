@@ -15,7 +15,7 @@ struct Platform {
 
     Platform(bool big, sf::Vector2f pos, sf::Texture& texture);
 
-    void draw(sf::RenderWindow& window);
+    void draw(sf::RenderTarget& target);
 };
 
 ////////////
@@ -32,7 +32,7 @@ struct Vortex {
 
     void hit();
     void animate();
-    void draw(sf::RenderWindow& window);
+    void draw(sf::RenderTarget& target);
 };
 
 ///////////
@@ -54,9 +54,9 @@ struct World {
     sf::Vector2u getBlockCoords(sf::Vector2f point);
     void collisions(Player& player, sf::Vector2f prev_pos);
     void animate();
-    void draw(sf::RenderWindow& window, sf::Vector2f playerPos);
-    void drawBackground(sf::RenderWindow& window, sf::Vector2f playerPos);
-    void decodeLayer1(sf::Vector2u coords, sf::Vector2f pos, sf::RenderWindow& window);
-    void decodeLayer2(sf::Vector2u coords, sf::Vector2f pos, sf::RenderWindow& window);
-    void draw_cell(sf::Vector2f position, sf::IntRect texture_rect, bool flip, sf::RenderWindow& window);
+    void draw(sf::RenderTarget& target, sf::Vector2f playerPos);
+    void drawBackground(sf::RenderTarget& target, sf::Vector2f playerPos);
+    void decodeLayer1(sf::Vector2u coords, sf::Vector2f pos, sf::RenderTarget& target);
+    void decodeLayer2(sf::Vector2u coords, sf::Vector2f pos, sf::RenderTarget& target);
+    void draw_cell(sf::Vector2f position, sf::IntRect texture_rect, bool flip, sf::RenderTarget& target);
 };

@@ -11,7 +11,7 @@ GameState::GameState(Assets& assets) :
 {
     assets.game_music.setLooping(true);
     assets.game_music.setVolume(0);
-    //assets.game_music.play();
+    assets.game_music.play();
 }
 
 void GameState::pause_game() {
@@ -43,7 +43,20 @@ void GameState::update(float delta) {
     }
 }
 
-void GameState::draw(sf::RenderWindow& window) {
-    world.draw(window, player.position);
-    player.draw(window);
+void GameState::draw(sf::RenderTarget& target) {
+    world.draw(target, player.position);
+    player.draw(target);
+    draw_UI(target);
+}
+
+void GameState::draw_UI(sf::RenderTarget& target) {
+    sf::View game_view = target.getView();      // Save the view that is centered on the player
+    target.setView(target.getDefaultView());    // Switch to window coordinates (with viewport)
+
+    sf::Sprite sprite(assets.timer_background);
+    sprite.setScale({2.f, 2.f});
+    sprite.setPosition(timer_position);
+    target.draw(sprite);
+
+    target.setView(game_view);  // Restore the canvas view for next iteration
 }

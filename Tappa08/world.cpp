@@ -18,10 +18,10 @@ Platform::Platform(bool big, sf::Vector2f pos, sf::Texture& texture) :
     position = pos;
 }
 
-void Platform::draw(sf::RenderWindow& window) {
+void Platform::draw(sf::RenderTarget& target) {
     sprite.setScale({2.f, 2.f});
     sprite.setPosition(position);
-    window.draw(sprite);
+    target.draw(sprite);
 }
 
 ////////////
@@ -54,8 +54,8 @@ void Vortex::animate() {
     }
 }
 
-void Vortex::draw(sf::RenderWindow& window) {
-    window.draw(sprite);
+void Vortex::draw(sf::RenderTarget& target) {
+    target.draw(sprite);
 }
 
 ///////////
@@ -186,16 +186,16 @@ void World::animate() {
     }
 }
 
-void World::draw(sf::RenderWindow& window, sf::Vector2f playerPos) {
+void World::draw(sf::RenderTarget& target, sf::Vector2f playerPos) {
     // Sun and clouds behind the level, then windows
-    drawBackground(window, playerPos);
+    drawBackground(target, playerPos);
 
     // Decode both matrixes to draw tiles
     sf::Vector2f pos = {0,0};
     for (unsigned i = 0; i < assets.layer1.getSize().x; i++) {
         for (unsigned j = 0; j < assets.layer1.getSize().y; j++) {
-            decodeLayer1({i, j}, pos, window);
-            decodeLayer2({i, j}, pos, window);
+            decodeLayer1({i, j}, pos, target);
+            decodeLayer2({i, j}, pos, target);
             pos.y += CELL_SIZE*2;
         }
         pos.x += CELL_SIZE*2;
@@ -204,18 +204,18 @@ void World::draw(sf::RenderWindow& window, sf::Vector2f playerPos) {
 
     // Draw other elements
     for (auto& p : platforms)
-        p.draw(window);
+        p.draw(target);
     for (auto& v : vortexes)
-        v.draw(window);
+        v.draw(target);
 }
 
-void World::drawBackground(sf::RenderWindow& window, sf::Vector2f playerPos) {
+void World::drawBackground(sf::RenderTarget& target, sf::Vector2f playerPos) {
     // Draw the sky
     sprite.setTextureRect({{302,618},{678,396}});
     sprite.setScale({4.f, 4.f});
     sprite.setPosition(playerPos);
     sprite.setOrigin({339,198});
-    window.draw(sprite);
+    target.draw(sprite);
 
     // Draw the windows
     // TODO: set the right height
@@ -227,107 +227,107 @@ void World::drawBackground(sf::RenderWindow& window, sf::Vector2f playerPos) {
     for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 10; j++) {
             sprite.setPosition({(i-2)*dim1, (j-2)*dim2});
-            window.draw(sprite);
+            target.draw(sprite);
         }
     }
 }
 
-void World::decodeLayer1(sf::Vector2u coords, sf::Vector2f pos, sf::RenderWindow& window) {
+void World::decodeLayer1(sf::Vector2u coords, sf::Vector2f pos, sf::RenderTarget& target) {
     switch (layer1[coords.x*assets.layer1.getSize().y + coords.y]) {
         case 1:
-            draw_cell(pos, {{286,160},{CELL_SIZE,CELL_SIZE}}, false, window);
+            draw_cell(pos, {{286,160},{CELL_SIZE,CELL_SIZE}}, false, target);
             return;
         case 2:
-            draw_cell(pos, {{147,118},{CELL_SIZE,CELL_SIZE}}, false, window);
+            draw_cell(pos, {{147,118},{CELL_SIZE,CELL_SIZE}}, false, target);
             return;
         case 3:
-            draw_cell(pos, {{282,51},{CELL_SIZE,CELL_SIZE}}, true, window);
+            draw_cell(pos, {{282,51},{CELL_SIZE,CELL_SIZE}}, true, target);
             return;
         case 4:
-            draw_cell(pos, {{282,51},{CELL_SIZE,CELL_SIZE}}, false, window);
+            draw_cell(pos, {{282,51},{CELL_SIZE,CELL_SIZE}}, false, target);
             return;
         case 5:
-            draw_cell(pos, {{181,160},{CELL_SIZE,CELL_SIZE}}, false, window);
+            draw_cell(pos, {{181,160},{CELL_SIZE,CELL_SIZE}}, false, target);
             return;
         case 6:
             return;
         case 7:
-            draw_cell(pos, {{358,3},{CELL_SIZE,CELL_SIZE}}, false, window);
+            draw_cell(pos, {{358,3},{CELL_SIZE,CELL_SIZE}}, false, target);
             return;
         case 8:
-            draw_cell(pos, {{393,3},{CELL_SIZE,CELL_SIZE}}, false, window);
+            draw_cell(pos, {{393,3},{CELL_SIZE,CELL_SIZE}}, false, target);
             return;
         case 9:
-            draw_cell(pos, {{286,160},{CELL_SIZE,CELL_SIZE}}, false, window);
-            draw_cell(pos, {{391,102},{CELL_SIZE,CELL_SIZE}}, false, window);
+            draw_cell(pos, {{286,160},{CELL_SIZE,CELL_SIZE}}, false, target);
+            draw_cell(pos, {{391,102},{CELL_SIZE,CELL_SIZE}}, false, target);
             return;
         case 10:
-            draw_cell(pos, {{286,160},{CELL_SIZE,CELL_SIZE}}, false, window);
-            draw_cell(pos, {{423,102},{CELL_SIZE,CELL_SIZE}}, false, window);
+            draw_cell(pos, {{286,160},{CELL_SIZE,CELL_SIZE}}, false, target);
+            draw_cell(pos, {{423,102},{CELL_SIZE,CELL_SIZE}}, false, target);
             return;
         case 11:
-            draw_cell(pos, {{896,64},{3*CELL_SIZE,CELL_SIZE}}, false, window);
+            draw_cell(pos, {{896,64},{3*CELL_SIZE,CELL_SIZE}}, false, target);
             return;
         case 12:
-            draw_cell(pos, {{896,25},{3*CELL_SIZE,CELL_SIZE}}, false, window);
+            draw_cell(pos, {{896,25},{3*CELL_SIZE,CELL_SIZE}}, false, target);
             return;
         case 13:
-            draw_cell(pos, {{896,100},{3*CELL_SIZE,CELL_SIZE}}, false, window);
+            draw_cell(pos, {{896,100},{3*CELL_SIZE,CELL_SIZE}}, false, target);
             return;
         default:
             return;
     }
 }
 
-void World::decodeLayer2(sf::Vector2u coords, sf::Vector2f pos, sf::RenderWindow& window) {
+void World::decodeLayer2(sf::Vector2u coords, sf::Vector2f pos, sf::RenderTarget& target) {
     switch (layer2[coords.x*assets.layer2.getSize().y + coords.y]) {
         case 1:
-            draw_cell(pos, {{147,150},{CELL_SIZE,8}}, false, window);
+            draw_cell(pos, {{147,150},{CELL_SIZE,8}}, false, target);
             return;
         case 2:
-            draw_cell(pos, {{147,150},{CELL_SIZE,8}}, false, window);
-            draw_cell(pos, {{289,204},{CELL_SIZE,20}}, false, window);
+            draw_cell(pos, {{147,150},{CELL_SIZE,8}}, false, target);
+            draw_cell(pos, {{289,204},{CELL_SIZE,20}}, false, target);
             return;
         case 3:
-            draw_cell(pos, {{147,150},{CELL_SIZE,8}}, false, window);
-            draw_cell(pos, {{321,205},{CELL_SIZE,20}}, false, window);
+            draw_cell(pos, {{147,150},{CELL_SIZE,8}}, false, target);
+            draw_cell(pos, {{321,205},{CELL_SIZE,20}}, false, target);
             return;
         case 4:
-            draw_cell(pos, {{80,160},{CELL_SIZE,CELL_SIZE}}, true, window);
+            draw_cell(pos, {{80,160},{CELL_SIZE,CELL_SIZE}}, true, target);
             return;
         case 5:
-            draw_cell(pos, {{80,160},{CELL_SIZE,CELL_SIZE}}, false, window);
+            draw_cell(pos, {{80,160},{CELL_SIZE,CELL_SIZE}}, false, target);
             return;
         case 6:
-            draw_cell(pos, {{251,160},{CELL_SIZE,CELL_SIZE}}, true, window);
+            draw_cell(pos, {{251,160},{CELL_SIZE,CELL_SIZE}}, true, target);
             return;
         case 7:
-            draw_cell(pos, {{251,160},{CELL_SIZE,CELL_SIZE}}, false, window);
+            draw_cell(pos, {{251,160},{CELL_SIZE,CELL_SIZE}}, false, target);
             return;
         case 8:
-            draw_cell(pos, {{625,0},{5*CELL_SIZE,2*CELL_SIZE}}, false, window);
+            draw_cell(pos, {{625,0},{5*CELL_SIZE,2*CELL_SIZE}}, false, target);
             return;
         case 9:
-            draw_cell(pos, {{391,70},{CELL_SIZE,CELL_SIZE}}, false, window);
+            draw_cell(pos, {{391,70},{CELL_SIZE,CELL_SIZE}}, false, target);
             return;
         case 10:
-            draw_cell(pos, {{423,70},{CELL_SIZE,CELL_SIZE}}, false, window);
+            draw_cell(pos, {{423,70},{CELL_SIZE,CELL_SIZE}}, false, target);
             return;
         case 11:
-            draw_cell(pos, {{799,0},{2*CELL_SIZE,2*CELL_SIZE}}, false, window);
+            draw_cell(pos, {{799,0},{2*CELL_SIZE,2*CELL_SIZE}}, false, target);
             return;
         case 12:
-            draw_cell(pos, {{216,160},{CELL_SIZE,CELL_SIZE}}, false, window);
+            draw_cell(pos, {{216,160},{CELL_SIZE,CELL_SIZE}}, false, target);
             return;
         case 13:
-            draw_cell(pos, {{216,160},{CELL_SIZE,CELL_SIZE}}, true, window);
+            draw_cell(pos, {{216,160},{CELL_SIZE,CELL_SIZE}}, true, target);
             return;
         default:
             return;
     }
 }
 
-void World::draw_cell(sf::Vector2f position, sf::IntRect texture_rect, bool flip, sf::RenderWindow& window) {
+void World::draw_cell(sf::Vector2f position, sf::IntRect texture_rect, bool flip, sf::RenderTarget& target) {
     if (flip) {
         sprite.setScale({-2.f, 2.f});
         position.x += 2*CELL_SIZE;
@@ -335,5 +335,5 @@ void World::draw_cell(sf::Vector2f position, sf::IntRect texture_rect, bool flip
     else sprite.setScale({2.f, 2.f});
     sprite.setTextureRect(texture_rect);
     sprite.setPosition(position);
-    window.draw(sprite);
+    target.draw(sprite);
 }

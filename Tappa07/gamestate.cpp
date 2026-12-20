@@ -11,7 +11,7 @@ GameState::GameState(Assets& assets) :
 {
     assets.game_music.setLooping(true);
     assets.game_music.setVolume(0);
-    //assets.game_music.play();
+    assets.game_music.play();
 }
 
 void GameState::pause_game() {

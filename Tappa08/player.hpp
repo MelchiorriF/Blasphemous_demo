@@ -41,5 +41,5 @@ struct Player {
     void start_attack();
     void die();
     void animate();
-    void draw(sf::RenderWindow& window);
+    void draw(sf::RenderTarget& target);
 };
