@@ -13,10 +13,11 @@ struct GameState {
     Player player;
     World world;
     Assets& assets;
+    sf::Clock timer;
 
     // To handle updates
     bool focus = false;
-    bool game_running = true;
+    bool game_running = false;
 
     // To handle music
     bool music_fading_in = true;

@@ -52,6 +52,7 @@ Assets::Assets() :
         sf::IntRect({0,4*256}, {128,248})
     }, false),
     
+    font("assets/fonts/blasphemous.ttf"),
     jump_sound(jump_buffer),
     attack_sound(attack_buffer),
     vortex_sound(vortex_buffer),

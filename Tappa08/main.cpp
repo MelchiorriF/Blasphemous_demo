@@ -37,11 +37,13 @@ void handle_resize (const sf::Event::Resized& resized, sf::View& window_view) {
 
 // Gain focus
 void handle (const sf::Event::FocusGained&, GameState& state) {
+    state.pause_game();
     state.focus = true;
 }
 
 // Lose focus
 void handle (const sf::Event::FocusLost&, GameState& state) {
+    state.pause_game();
     state.focus = false;
 }
 

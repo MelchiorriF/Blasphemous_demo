@@ -8,11 +8,6 @@
 ////////////
 
 struct Assets {
-    // Tileset & UI
-    sf::Texture tileset;
-    sf::Texture vortex;
-    sf::Texture timer_background;
-
     // Level maps
     sf::Image layer1;
     sf::Image layer2;
@@ -25,6 +20,12 @@ struct Assets {
     Spritesheet attack;
     Spritesheet death;
     Spritesheet respawn;
+
+    // Tileset & UI
+    sf::Font font;
+    sf::Texture tileset;
+    sf::Texture vortex;
+    sf::Texture timer_background;
 
     // Sound effect buffers
     sf::SoundBuffer jump_buffer;
