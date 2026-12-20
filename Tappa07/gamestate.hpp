@@ -12,8 +12,14 @@
 struct GameState {
     Player player;
     World world;
+    
     bool focus = false;
     bool game_running = true;
+    Assets& assets;
+
+    bool music_fading_in = true;
+    float fade_in_elapsed = 0.f;
+    float fade_in_duration = 3.f;
 
     GameState(Assets& assets);
 

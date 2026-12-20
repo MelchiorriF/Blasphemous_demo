@@ -76,3 +76,13 @@ add_executable(TP7
     Tappa07/main.cpp
 )
 target_link_libraries(TP7 PRIVATE SFML::Graphics SFML::Audio common)
+
+add_executable(TP8
+    Tappa08/assets.cpp
+    Tappa08/gamestate.cpp
+    Tappa08/player.cpp
+    Tappa08/spritesheet.cpp
+    Tappa08/world.cpp
+    Tappa08/main.cpp
+)
+target_link_libraries(TP8 PRIVATE SFML::Graphics SFML::Audio common)

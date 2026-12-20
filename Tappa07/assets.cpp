@@ -52,10 +52,10 @@ Assets::Assets() :
         sf::IntRect({0,4*256}, {128,248})
     }, false),
     
-    jump_sound(jump_sound_buffer),
-    attack_sound(attack_sound_buffer),
-    vortex_sound(vortex_sound_buffer),
-    death_sound(death_sound_buffer)
+    jump_sound(jump_buffer),
+    attack_sound(attack_buffer),
+    vortex_sound(vortex_buffer),
+    death_sound(death_buffer)
     {
 
     if (!tileset.loadFromFile("assets/sprites/level/tileset.png")) {
@@ -83,22 +83,22 @@ Assets::Assets() :
         std::exit(1);
     }
 
-    if (!jump_sound_buffer.loadFromFile("assets/audio/jump_sound.wav")) {
+    if (!jump_buffer.loadFromFile("assets/audio/jump_sound.wav")) {
         std::cerr << "Errore nel caricamento del suono del salto" << std::endl;
         std::exit(1);
     }
 
-    if (!attack_sound_buffer.loadFromFile("assets/audio/attack_sound.wav")) {
+    if (!attack_buffer.loadFromFile("assets/audio/attack_sound.wav")) {
         std::cerr << "Errore nel caricamento del suono dell'attacco" << std::endl;
         std::exit(1);
     }
 
-    if (!vortex_sound_buffer.loadFromFile("assets/audio/vortex_sound.wav")) {
+    if (!vortex_buffer.loadFromFile("assets/audio/vortex_sound.wav")) {
         std::cerr << "Errore nel caricamento del suono del vortice" << std::endl;
         std::exit(1);
     }
 
-    if (!death_sound_buffer.loadFromFile("assets/audio/death_sound.wav")) {
+    if (!death_buffer.loadFromFile("assets/audio/death_sound.wav")) {
         std::cerr << "Errore nel caricamento del suono della morte" << std::endl;
         std::exit(1);
     }
@@ -106,5 +106,17 @@ Assets::Assets() :
     if (!game_music.openFromFile("assets/audio/music_loop.wav")) {
         std::cerr << "Errore nel caricamento del suono della musica di gioco" << std::endl;
         std::exit(1);
+    }
+
+    for (int i = 0; i < 8; i++) {
+        sf::SoundBuffer buffer;
+        if (!buffer.loadFromFile("assets/audio/steps/step" + std::to_string(i+1) + ".wav")) {
+            std::cerr << "Errore nel caricamento del suono dei passi" << std::endl;
+            std::exit(1);
+        }
+        step_buffers.push_back(buffer);
+    }
+    for (const auto& buffer : step_buffers) {
+        step_sounds.push_back(sf::Sound(buffer));
     }
 }

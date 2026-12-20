@@ -22,16 +22,17 @@ struct Assets {
     Spritesheet death;
     Spritesheet respawn;
 
-    //TODO
-    sf::SoundBuffer jump_sound_buffer;
-    sf::SoundBuffer attack_sound_buffer;
-    sf::SoundBuffer vortex_sound_buffer;
-    sf::SoundBuffer death_sound_buffer;
+    sf::SoundBuffer jump_buffer;
+    sf::SoundBuffer attack_buffer;
+    sf::SoundBuffer vortex_buffer;
+    sf::SoundBuffer death_buffer;
+    std::vector<sf::SoundBuffer> step_buffers;
 
     sf::Sound jump_sound;
     sf::Sound attack_sound;
     sf::Sound vortex_sound;
     sf::Sound death_sound;
+    std::vector<sf::Sound> step_sounds;
 
     //sf::Music menu_music;
     sf::Music game_music;

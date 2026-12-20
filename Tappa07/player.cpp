@@ -12,11 +12,12 @@ Player::Player(Assets& my_assets) :
 void Player::reset() {
     position = player_starting_position;
     collision = {{position.x - collision.size.x/2, position.y}, {collision.size.x, 4}};
-    hitbox = {{position.x, position.y-120},{145, 100}};
+    hitbox = {{position.x-10, position.y-120},{155, 100}};
     velocity_y = 0;
     direction = 1;
     on_ground = true;
     on_platform = false;
+    step_sound = true;
     holding_left = false;
     holding_right = false;
     holding_jump = false;
@@ -36,6 +37,12 @@ void Player::move(float delta) {
     if (on_ground || on_platform) {
         can_attack = true;
         velocity_y = 0;
+        // Step sound management
+        if (step_sound && (holding_left || holding_right)) {
+            assets.step_sounds[step_index].play();
+            step_index = (step_index+1) % assets.step_sounds.size();
+            step_sound = false;
+        }
     }
     else {
         velocity_y += gravity*delta;
@@ -46,8 +53,8 @@ void Player::move(float delta) {
     if (holding_right) position.x += speed*delta;
 
     collision.position = {position.x - collision.size.x/2, position.y};
-    if (direction == 1) hitbox.position.x = position.x;
-    else hitbox.position.x = position.x-hitbox.size.x;
+    if (direction == 1) hitbox.position.x = position.x-10;
+    else hitbox.position.x = position.x+10-hitbox.size.x;
     hitbox.position.y = position.y-120;
 }
 
@@ -101,6 +108,7 @@ void Player::animate() {
     
     // Animate (proceed to the next frame, handling looping)
     if (animation_clock.getElapsedTime().asSeconds() > 0.25) {
+        step_sound = true;
         if (current_sheet->current_frame == current_sheet->frames.size()-1) {
             // Set the spriteshet to idle if respawn just finished
             if (current_sheet == &assets.respawn) {

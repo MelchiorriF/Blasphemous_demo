@@ -218,7 +218,7 @@ void World::drawBackground(sf::RenderWindow& window, sf::Vector2f playerPos) {
     window.draw(sprite);
 
     // Draw the windows
-    // TODO: fai in modo che siano all'altezza giusta
+    // TODO: set the right height
     sprite.setTextureRect({{484,146},{526,460}});
     sprite.setScale({2.f, 2.f});
     sprite.setOrigin({0,0});

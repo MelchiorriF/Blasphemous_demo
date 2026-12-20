@@ -6,10 +6,12 @@
 
 GameState::GameState(Assets& assets) :
     player(assets),
-    world(assets)
+    world(assets),
+    assets(assets)
 {
     assets.game_music.setLooping(true);
-    assets.game_music.play();
+    assets.game_music.setVolume(0);
+    //assets.game_music.play();
 }
 
 void GameState::pause_game() {
@@ -30,6 +32,15 @@ void GameState::update(float delta) {
     
     world.animate();
     world.collisions(player, prev_pos);
+
+    if (music_fading_in) {
+        fade_in_elapsed += delta;
+        assets.game_music.setVolume(100*fade_in_elapsed/fade_in_duration);
+        if (fade_in_elapsed >= fade_in_duration) {
+            assets.game_music.setVolume(100);
+            music_fading_in = false;
+        }
+    }
 }
 
 void GameState::draw(sf::RenderWindow& window) {
