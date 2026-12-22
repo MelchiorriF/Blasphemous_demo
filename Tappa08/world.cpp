@@ -99,7 +99,7 @@ int World::generateMap(sf::Color c) {
     if (c == sf::Color(150,100,50)) return 9;       // Brown1 = spikesbase1 / spikes1
     if (c == sf::Color(150,100,51)) return 10;      // Brown2 = spikesbase2 / spikes2
     if (c == sf::Color(160,75,160)) return 11;      // Purple1 = underceiling start / short railing
-    if (c == sf::Color(160,75,161)) return 12;      // Purple2 = underceiling medium / left outer corner
+    if (c == sf::Color(160,75,161)) return 12;      // Purple2 = underceiling middle / left outer corner
     if (c == sf::Color(160,75,162)) return 13;      // Purple3 = underceiling end / right outer corner
     return 0;                                       // White = nothing
 }
@@ -155,7 +155,6 @@ void World::collisions(Player& player, sf::Vector2f prev_pos) {
         // Fix the vertical position and handle the on_ground boolean
         player.position.y = 2*CELL_SIZE*left_block.y + 15;
         player.on_ground = true;
-        for (auto& v : vortexes) v.usable = true;
     }
     else player.on_ground = false;
 
@@ -171,8 +170,11 @@ void World::collisions(Player& player, sf::Vector2f prev_pos) {
         }
     }
 
+    // If the player is not airborne, vortexes become usable again
+    if (player.on_ground || player.on_platform) for (auto& v : vortexes) v.usable = true;
+
     // Vortex collision detection (triggers a double jump)
-    if (player.current_sheet == &assets.attack) {
+    if (player.current_sheet == &assets.attack && player.can_hit) {
         for (auto& v : vortexes) {
             if (v.usable) {
                 sf::Vector2f v_center = {v.position.x+15, v.position.y+15};
@@ -181,6 +183,7 @@ void World::collisions(Player& player, sf::Vector2f prev_pos) {
                     assets.vortex_sound.play();
                     player.velocity_y = -JUMP_HEIGH;
                     player.can_attack = true;
+                    player.can_hit = false;
                     v.hit();
                     animation_clock.restart();
                 }
@@ -231,7 +234,7 @@ void World::drawBackground(sf::RenderTarget& target, sf::Vector2f playerPos) {
     target.draw(sprite);
 
     // Draw the windows
-    // TODO: set the right height
+    // TODO find the best height and width
     sprite.setTextureRect({{484,146},{526,460}});
     sprite.setScale({2.f, 2.f});
     sprite.setOrigin({0,0});

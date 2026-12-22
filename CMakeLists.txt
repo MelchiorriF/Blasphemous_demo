@@ -87,3 +87,14 @@ add_executable(TP8
     Tappa08/menu.cpp
 )
 target_link_libraries(TP8 PRIVATE SFML::Graphics SFML::Audio common)
+
+add_executable(TP9
+    Tappa09/assets.cpp
+    Tappa09/gamestate.cpp
+    Tappa09/player.cpp
+    Tappa09/spritesheet.cpp
+    Tappa09/world.cpp
+    Tappa09/main.cpp
+    Tappa09/menu.cpp
+)
+target_link_libraries(TP9 PRIVATE SFML::Graphics SFML::Audio common)

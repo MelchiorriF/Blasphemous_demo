@@ -33,6 +33,7 @@ void Player::reset() {
     step_index = 0;
     step_sound = true;
     
+    can_hit = true;
     can_attack = true;
     locked_animation = true;
 }
@@ -124,7 +125,7 @@ void Player::animate() {
     
     // Proceed to the next frame
     if (animation_clock.getElapsedTime().asSeconds() > 0.25) {
-        if (step_sound < 2) step_sound++; // TODO testa il suono dei passi
+        if (step_sound < 2) step_sound++; // TODO test the sound
         if (current_sheet->current_frame == current_sheet->frames.size()-1) {
             // Set the spriteshet to idle if respawn just finished
             if (current_sheet == &assets.respawn) {
@@ -134,6 +135,7 @@ void Player::animate() {
             // Set the spriteshet to falling if a jump or attack just finished
             else if (current_sheet == &assets.jumping || current_sheet == &assets.attack) {
                 current_sheet = &assets.falling;
+                can_hit = true;
             }
         }
         current_sheet->next_frame();
