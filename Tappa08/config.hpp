@@ -22,7 +22,7 @@ inline constexpr int WINDOW_HEIGHT = 720;
 inline constexpr float ASPECT = static_cast<float>(WINDOW_WIDTH)/static_cast<float>(WINDOW_HEIGHT);
 inline constexpr sf::Vector2f TIMER_POSITION = {15.f, 15.f};
 inline constexpr sf::Vector2 TIME_LEFT_POSITION = {66.f, 39.f};
-inline constexpr int TIMER = 60; // TODO find right length
+inline constexpr int TIMER = 10; // TODO find right length
 inline constexpr unsigned FONT_SIZE = 32;
 
 // Physics and player

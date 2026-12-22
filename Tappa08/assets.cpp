@@ -58,6 +58,11 @@ Assets::Assets() :
     vortex_sound(vortex_buffer),
     death_sound(death_buffer)
 {
+    if (!title.loadFromFile("assets/sprites/UI/title.png")) {
+        std::cerr << "Errore nel caricamento del titolo" << std::endl;
+        std::exit(1);
+    }
+
     if (!tileset.loadFromFile("assets/sprites/level/tileset.png")) {
         std::cerr << "Errore nel caricamento del tileset" << std::endl;
         std::exit(1);

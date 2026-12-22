@@ -47,10 +47,10 @@ void Player::move(float delta) {
         can_attack = true;
         velocity_y = 0;
         // Step sound management
-        if (step_sound && (holding_left || holding_right)) {
+        if (step_sound == 2 && (holding_left || holding_right)) {
             assets.step_sounds[step_index].play();
             step_index = (step_index+1) % assets.step_sounds.size();
-            step_sound = false;
+            step_sound = 0;
         }
     }
     else {
@@ -124,7 +124,7 @@ void Player::animate() {
     
     // Proceed to the next frame
     if (animation_clock.getElapsedTime().asSeconds() > 0.25) {
-        step_sound = true;
+        if (step_sound < 2) step_sound++; // TODO testa il suono dei passi
         if (current_sheet->current_frame == current_sheet->frames.size()-1) {
             // Set the spriteshet to idle if respawn just finished
             if (current_sheet == &assets.respawn) {

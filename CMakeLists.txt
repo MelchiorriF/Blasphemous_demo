@@ -84,5 +84,6 @@ add_executable(TP8
     Tappa08/spritesheet.cpp
     Tappa08/world.cpp
     Tappa08/main.cpp
+    Tappa08/menu.cpp
 )
 target_link_libraries(TP8 PRIVATE SFML::Graphics SFML::Audio common)

@@ -32,7 +32,7 @@ struct Player {
 
     // To handle step sounds
     int step_index = 0;
-    bool step_sound = true;
+    int step_sound = 0;
 
     // Check booleans
     bool can_attack = true;

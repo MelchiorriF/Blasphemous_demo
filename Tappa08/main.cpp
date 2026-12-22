@@ -37,19 +37,23 @@ void handle_resize (const sf::Event::Resized& resized, sf::View& window_view) {
 
 // Gain focus
 void handle (const sf::Event::FocusGained&, GameState& state) {
-    state.pause_game();
-    state.focus = true;
+    state.pause_game(true);
 }
 
 // Lose focus
 void handle (const sf::Event::FocusLost&, GameState& state) {
-    state.pause_game();
-    state.focus = false;
+    state.pause_game(false);
 }
 
 // Keyboard input press handle
 void handle (const sf::Event::KeyPressed& key, GameState& state) {
     if (!state.focus) return;
+
+    // Press any button to start the game
+    if (state.current_scene == Scene::Start) {
+        state.start_game();
+        return;
+    }
 
     switch (key.scancode) {
     // R -> reset game

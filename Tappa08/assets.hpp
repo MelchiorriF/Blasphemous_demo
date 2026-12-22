@@ -23,6 +23,7 @@ struct Assets {
 
     // Tileset & UI
     sf::Font font;
+    sf::Texture title;
     sf::Texture tileset;
     sf::Texture vortex;
     sf::Texture timer_background;
