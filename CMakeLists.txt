@@ -96,5 +96,6 @@ add_executable(TP9
     Tappa09/world.cpp
     Tappa09/main.cpp
     Tappa09/menu.cpp
+    Tappa09/death.cpp
 )
 target_link_libraries(TP9 PRIVATE SFML::Graphics SFML::Audio common)

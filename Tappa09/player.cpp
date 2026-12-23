@@ -21,11 +21,6 @@ void Player::reset() {
     
     direction = 1;
 
-    holding_left = false;
-    holding_right = false;
-    holding_jump = false;
-    holding_attack = false;
-
     velocity_y = 0;
     on_ground = true;
     on_platform = false;
@@ -33,6 +28,7 @@ void Player::reset() {
     step_index = 0;
     step_sound = true;
     
+    alive = true;
     can_hit = true;
     can_attack = true;
     locked_animation = true;
@@ -136,6 +132,10 @@ void Player::animate() {
             else if (current_sheet == &assets.jumping || current_sheet == &assets.attack) {
                 current_sheet = &assets.falling;
                 can_hit = true;
+            }
+            // Set the alive boolean to false if death just finished
+            else if (current_sheet == &assets.death) {
+                alive = false;
             }
         }
         current_sheet->next_frame();

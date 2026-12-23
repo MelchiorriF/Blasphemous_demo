@@ -63,6 +63,11 @@ Assets::Assets() :
         std::exit(1);
     }
 
+    if (!game_over.loadFromFile("assets/sprites/UI/game_over.png")) {
+        std::cerr << "Errore nel caricamento del game over" << std::endl;
+        std::exit(1);
+    }
+
     if (!tileset.loadFromFile("assets/sprites/level/tileset.png")) {
         std::cerr << "Errore nel caricamento del tileset" << std::endl;
         std::exit(1);
@@ -70,6 +75,11 @@ Assets::Assets() :
 
     if (!vortex.loadFromFile("assets/sprites/level/vortex.png")) {
         std::cerr << "Errore nel caricamento del vortice" << std::endl;
+        std::exit(1);
+    }
+
+    if (!glass.loadFromFile("assets/sprites/level/glass.png")) {
+        std::cerr << "Errore nel caricamento del vetro" << std::endl;
         std::exit(1);
     }
 
@@ -130,4 +140,7 @@ Assets::Assets() :
     for (const auto& buffer : step_buffers) {
         step_sounds.push_back(sf::Sound(buffer));
     }
+
+    // Disable smoothing for pixel font
+    font.setSmooth(false);
 }

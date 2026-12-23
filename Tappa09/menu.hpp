@@ -4,23 +4,16 @@
 #include "assets.hpp"
 
 //////////
-// Page //
-//////////
-
-enum struct Page {
-    Main,
-    Options,
-    Controls
-};
-
-//////////
 // Menu //
 //////////
 
 struct Menu {
     Assets& assets;
-    Page current_page = Page::Main;
-    int selected_index = 0;
+
+    // To make the title move
+    bool rising = true;
+    float height_offset = 0;
+    sf::Clock animation_clock;
 
     Menu(Assets& my_assets);
 

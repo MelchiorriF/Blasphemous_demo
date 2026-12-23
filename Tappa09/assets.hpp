@@ -24,8 +24,10 @@ struct Assets {
     // Tileset & UI
     sf::Font font;
     sf::Texture title;
+    sf::Texture game_over;
     sf::Texture tileset;
     sf::Texture vortex;
+    sf::Texture glass;
     sf::Texture timer_background;
 
     // Sound effect buffers

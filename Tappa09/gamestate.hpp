@@ -4,6 +4,7 @@
 #include "assets.hpp"
 #include "player.hpp"
 #include "world.hpp"
+#include "death.hpp"
 #include "menu.hpp"
 
 ///////////
@@ -12,7 +13,8 @@
 
 enum struct Scene {
     Start,
-    Gameplay
+    Gameplay,
+    DeathScreen
 };
 
 ///////////////
@@ -21,6 +23,7 @@ enum struct Scene {
 
 struct GameState {
     Menu menu;
+    Death death;
     Player player;
     World world;
     Assets& assets;

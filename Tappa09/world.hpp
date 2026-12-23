@@ -36,6 +36,22 @@ struct Vortex {
 };
 
 ///////////
+// Glass //
+///////////
+
+struct Glass {
+    sf::Sprite sprite;
+    sf::Vector2f position;
+    bool intact = true;
+
+    Glass(sf::Texture& texture, sf::Vector2f position);
+
+    void shatter();
+    void animate();
+    void draw(sf::RenderTarget& target);
+};
+
+///////////
 // World //
 ///////////
 
@@ -47,6 +63,7 @@ struct World {
     // World elements
     std::vector<Platform> platforms;
     std::vector<Vortex> vortexes;
+    std::vector<Glass> glass;
 
     // Map
     std::vector<int> layer1;

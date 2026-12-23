@@ -6,6 +6,7 @@
 
 GameState::GameState(Assets& assets) :
     menu(assets),
+    death(assets),
     player(assets),
     world(assets),
     assets(assets)
@@ -24,8 +25,8 @@ void GameState::start_game() {
 
 // Start next try
 void GameState::reset_game() {
-    if (current_scene != Scene::Gameplay) return;
-
+    current_scene = Scene::Gameplay;
+    death.reset();
     player.reset();
     timer.reset();
 }
@@ -44,9 +45,19 @@ void GameState::pause_game(bool has_focus) {
 void GameState::update(float delta) {
     if (!focus) return;
 
-    // Route the update to the menu if not in actual gameplay
+    // Check if the player died from the last update
+    if (!player.alive) {
+        current_scene = Scene::DeathScreen;
+        death.fading_out = true;
+    }
+    
+    // Route the update to the menu or the deathscreen
     if (current_scene == Scene::Start) {
         menu.update(delta);
+        return;
+    }
+    if (current_scene == Scene::DeathScreen) {
+        death.update(delta);
         return;
     }
 
@@ -62,7 +73,7 @@ void GameState::update(float delta) {
     // Slowly rise music volume
     if (music_fading_in) {
         fade_in_elapsed += delta;
-        assets.game_music.setVolume(100*fade_in_elapsed/fade_in_duration);
+        assets.game_music.setVolume(100*(fade_in_elapsed/fade_in_duration));
         if (fade_in_elapsed >= fade_in_duration) {
             assets.game_music.setVolume(100);
             music_fading_in = false;
@@ -85,6 +96,9 @@ void GameState::draw(sf::RenderTarget& target) {
     world.draw(target, player.position);
     player.draw(target);
     draw_UI(target);
+
+    // Draw the death screen over the scene
+    if (current_scene == Scene::DeathScreen) death.draw(target);
 }
 
 // Draw the UI
@@ -104,7 +118,9 @@ void GameState::draw_UI(sf::RenderTarget& target) {
     int elapsed = timer.getElapsedTime().asMilliseconds()/10;
     int remaining = TIMER*100 - elapsed;
 
-    if (remaining <= 0) reset_game();
+    if (remaining <= 0) {
+        //TODO
+    }
 
     // Format remaining time in minutes, seconds and hundredths
     int minutes = remaining / 6000;

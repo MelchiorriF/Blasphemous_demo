@@ -62,6 +62,33 @@ void Vortex::draw(sf::RenderTarget& target) {
 }
 
 ///////////
+// Glass //
+///////////
+
+Glass::Glass(sf::Texture& texture, sf::Vector2f position) :
+    sprite(texture),
+    position(position)
+{
+    sprite.setScale({2.f, 2.f});
+    sprite.setPosition(position);
+    sprite.setTextureRect(sf::IntRect({0,2},{64,26}));
+}
+
+// Start breaking
+void Glass::shatter() {
+    //TODO
+}
+
+// Break the glass
+void Glass::animate() {
+    //TODO
+}
+
+void Glass::draw(sf::RenderTarget& target) {
+    target.draw(sprite);
+}
+
+///////////
 // World //
 ///////////
 
@@ -84,6 +111,10 @@ World::World(Assets& my_assets) :
     // Create all vortexes
     for (auto& v : ALL_VORTEXES)
         vortexes.push_back(Vortex(assets.vortex, v));
+
+    // Create all glass bridges
+    for (auto& g : ALL_GLASS)
+        glass.push_back(Glass(assets.glass, g));
 }
 
 // Convert the pixel color in the image to the integer to store in the vector
@@ -148,6 +179,7 @@ void World::collisions(Player& player, sf::Vector2f prev_pos) {
     if (layer1[left_block.x*aux + left_block.y] == 9 || layer1[left_block.x*aux + left_block.y] == 10) {
         player.position.y = 2*CELL_SIZE*left_block.y + 25;
         player.die();
+        return;
     }
 
     // Ground collision detection
@@ -167,6 +199,17 @@ void World::collisions(Player& player, sf::Vector2f prev_pos) {
         if (within_x && crossed_y && player.velocity_y >= 0) {
             player.on_platform = true;
             player.position.y = p.position.y + 20;
+        }
+    }
+
+    // Glass collision detection
+    for (auto& g : glass) {
+        bool within_x = player.collision.position.x + player.collision.size.x >= g.position.x && player.collision.position.x <= g.position.x + 4*CELL_SIZE;
+        bool crossed_y = prev_pos.y <= g.position.y + 15 && player.position.y >= g.position.y + 15;
+        // The collision happens only if the character is coming from above
+        if (within_x && crossed_y && player.velocity_y >= 0) {
+            player.on_ground = true;
+            player.position.y = g.position.y + 15;
         }
     }
 
@@ -222,6 +265,8 @@ void World::draw(sf::RenderTarget& target, sf::Vector2f playerPos) {
         p.draw(target);
     for (auto& v : vortexes)
         v.draw(target);
+    for (auto& g : glass)
+        g.draw(target);
 }
 
 // Draws the sun and clouds behind the level, then the windows

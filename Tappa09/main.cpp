@@ -48,6 +48,7 @@ void handle (const sf::Event::FocusLost&, GameState& state) {
 // Keyboard input press handle
 void handle (const sf::Event::KeyPressed& key, GameState& state) {
     if (!state.focus) return;
+    if (state.current_scene == Scene::Gameplay && state.player.locked_animation) return;
 
     // Press any button to start the game
     if (state.current_scene == Scene::Start) {
@@ -55,11 +56,13 @@ void handle (const sf::Event::KeyPressed& key, GameState& state) {
         return;
     }
 
+    // Press any button to try again
+    if (state.current_scene == Scene::DeathScreen) {
+        if (state.death.fade_out_elapsed >= state.death.fade_out_duration) state.reset_game();
+        return;
+    }
+
     switch (key.scancode) {
-    // R -> reset game
-    case sf::Keyboard::Scancode::R:
-        state.reset_game();
-        break;
     // K -> jumping attack
     case sf::Keyboard::Scancode::K:
         state.player.start_attack();

@@ -35,6 +35,7 @@ struct Player {
     int step_sound = 0;
 
     // Check booleans
+    bool alive = true;
     bool can_hit = true;
     bool can_attack = true;
     bool locked_animation = true;

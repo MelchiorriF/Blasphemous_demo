@@ -30,7 +30,7 @@ inline constexpr unsigned CELL_SIZE = 32;
 inline constexpr float GRAVITY = 1750.f;
 inline constexpr float JUMP_HEIGH = 850.f;
 inline constexpr float SPEED = 350.f;
-inline constexpr sf::Vector2f PLAYER_STARTING_POS = {WINDOW_WIDTH/2, 53*CELL_SIZE*2+15};
+inline constexpr sf::Vector2f PLAYER_STARTING_POS = {WINDOW_WIDTH/2, 5*CELL_SIZE*2};//{WINDOW_WIDTH/2, 53*CELL_SIZE*2+15};
 
 ////////////////////
 // World elements //
@@ -58,4 +58,11 @@ const std::vector<sf::Vector2f> ALL_VORTEXES = {
     {11*CELL_SIZE*2-52, 21*CELL_SIZE*2-5},
     {8*CELL_SIZE*2+8,   18*CELL_SIZE*2-5},
     {11*CELL_SIZE*2-52, 15*CELL_SIZE*2-5}
+};
+
+// Glass
+const std::vector<sf::Vector2f> ALL_GLASS = {
+    {18*CELL_SIZE*2,    34*CELL_SIZE*2},
+    {20*CELL_SIZE*2,    34*CELL_SIZE*2},
+    {22*CELL_SIZE*2,    34*CELL_SIZE*2}
 };
