@@ -28,7 +28,6 @@ struct Player {
     // To handle jumps
     float velocity_y = 0;
     bool on_ground = true;
-    bool on_platform = false;
 
     // To handle step sounds
     int step_index = 0;

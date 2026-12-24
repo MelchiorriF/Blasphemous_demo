@@ -17,7 +17,7 @@ void Menu::update(float delta) {
     }
 }
 
-void Menu::draw(sf::RenderTarget& target) {
+void Menu::draw(sf::RenderTarget& target) {//TODO expand the main menu
     // Save the view that is centered on the player
     sf::View canvas_view = target.getView();
     // Switch to window coordinates

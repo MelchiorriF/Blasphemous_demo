@@ -129,7 +129,7 @@ Assets::Assets() :
     }
 
     // Load all steps
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 6; i++) {
         sf::SoundBuffer buffer;
         if (!buffer.loadFromFile("assets/audio/steps/step" + std::to_string(i+1) + ".wav")) {
             std::cerr << "Errore nel caricamento del suono dei passi" << std::endl;

@@ -23,14 +23,12 @@ void Player::reset() {
 
     velocity_y = 0;
     on_ground = true;
-    on_platform = false;
 
     step_index = 0;
-    step_sound = true;
+    step_sound = 0;
     
     alive = true;
     can_hit = true;
-    can_attack = true;
     locked_animation = true;
 }
 
@@ -38,9 +36,9 @@ void Player::reset() {
 void Player::move(float delta) {
     if (locked_animation) return;
 
-    if (holding_jump && (on_ground || on_platform)) start_jump();
+    if (on_ground && holding_jump) start_jump();
 
-    if (on_ground || on_platform) {
+    if (on_ground) {
         can_attack = true;
         velocity_y = 0;
         // Step sound management
@@ -68,11 +66,10 @@ void Player::move(float delta) {
 
 // Change animation, play sound effect, add vertical velocity and change check booleans
 void Player::start_jump() {
-    if (on_ground || on_platform) {
+    if (on_ground) {
         assets.jump_sound.play();
         velocity_y = -JUMP_HEIGH;
         on_ground = false;
-        on_platform = false;
         can_attack = true;
         current_sheet = &assets.jumping;
         current_sheet->current_frame = 0;
@@ -82,7 +79,7 @@ void Player::start_jump() {
 
 // Change animation, play sound effect and change check booleans
 void Player::start_attack() {
-    if (!on_ground && !on_platform && can_attack && !holding_attack) {
+    if (!on_ground && can_attack && !holding_attack) {
         assets.attack_sound.play();
         can_attack = false;
         holding_attack = true;
@@ -111,7 +108,7 @@ void Player::animate() {
         else if (!holding_left && holding_right) direction = 1;
         
         // Get the right spritesheet if not airborne
-        if (on_ground || on_platform) {
+        if (on_ground) {
             if ((holding_left && !holding_right) || (!holding_left && holding_right)) current_sheet = &assets.walking;
             else current_sheet = &assets.idle;
         }
@@ -121,7 +118,7 @@ void Player::animate() {
     
     // Proceed to the next frame
     if (animation_clock.getElapsedTime().asSeconds() > 0.25) {
-        if (step_sound < 2) step_sound++; // TODO test the sound
+        if (step_sound < 2) step_sound++;
         if (current_sheet->current_frame == current_sheet->frames.size()-1) {
             // Set the spriteshet to idle if respawn just finished
             if (current_sheet == &assets.respawn) {
@@ -145,9 +142,10 @@ void Player::animate() {
 
 // Draw the player on the canvas
 void Player::draw(sf::RenderTarget& target) {
-    sf::Sprite sprite(current_sheet->texture, current_sheet->frames[current_sheet->current_frame]);
+    sf::IntRect frame = current_sheet->frames[current_sheet->current_frame];
+    sf::Sprite sprite(current_sheet->texture, frame);
     sprite.setScale({direction*2.f, 2.f});
-    sprite.setOrigin({current_sheet->frames[current_sheet->current_frame].size.x / 2.f, static_cast<float>(current_sheet->frames[current_sheet->current_frame].size.y)});
+    sprite.setOrigin({frame.size.x / 2.f, static_cast<float>(frame.size.y)});
     sprite.setPosition({position.x - direction*30, position.y});
     target.draw(sprite);
 }

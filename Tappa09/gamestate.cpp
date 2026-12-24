@@ -28,6 +28,7 @@ void GameState::reset_game() {
     current_scene = Scene::Gameplay;
     death.reset();
     player.reset();
+    world.reset();
     timer.reset();
 }
 
@@ -119,7 +120,7 @@ void GameState::draw_UI(sf::RenderTarget& target) {
     int remaining = TIMER*100 - elapsed;
 
     if (remaining <= 0) {
-        //TODO
+        player.alive = false;
     }
 
     // Format remaining time in minutes, seconds and hundredths

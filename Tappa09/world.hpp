@@ -42,11 +42,14 @@ struct Vortex {
 struct Glass {
     sf::Sprite sprite;
     sf::Vector2f position;
-    bool intact = true;
+
+    unsigned num_ticks = 0;
+    unsigned breaking = 3;
+    unsigned broken = 7;
+    unsigned disappeared = 11;
 
     Glass(sf::Texture& texture, sf::Vector2f position);
 
-    void shatter();
     void animate();
     void draw(sf::RenderTarget& target);
 };
@@ -71,10 +74,9 @@ struct World {
 
     World(Assets& my_assets);
 
-    int generateMap(sf::Color c);
-    sf::Vector2u getBlockCoords(sf::Vector2f point);
-    void collisions(Player& player, sf::Vector2f prev_pos);
+    void reset();
     void animate();
+    void collisions(Player& player, sf::Vector2f prev_pos);
     void draw(sf::RenderTarget& target, sf::Vector2f playerPos);
     void drawBackground(sf::RenderTarget& target, sf::Vector2f playerPos);
     void decodeLayer1(sf::Vector2u coords, sf::Vector2f pos, sf::RenderTarget& target);

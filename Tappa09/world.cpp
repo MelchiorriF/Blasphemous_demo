@@ -71,20 +71,20 @@ Glass::Glass(sf::Texture& texture, sf::Vector2f position) :
 {
     sprite.setScale({2.f, 2.f});
     sprite.setPosition(position);
-    sprite.setTextureRect(sf::IntRect({0,2},{64,26}));
 }
 
-// Start breaking
-void Glass::shatter() {
-    //TODO
-}
-
-// Break the glass
+// Increase the ticks (one each quarter of a second)
 void Glass::animate() {
-    //TODO
+    if(num_ticks == 0 || num_ticks == disappeared) return;
+    num_ticks++;
 }
 
+// Draw the correct frame based on the number of ticks
 void Glass::draw(sf::RenderTarget& target) {
+    if (num_ticks < breaking) sprite.setTextureRect(sf::IntRect({0,0},{64,26}));
+    else if (num_ticks < broken) sprite.setTextureRect(sf::IntRect({74,0},{64,26}));
+    else if (num_ticks < disappeared) sprite.setTextureRect(sf::IntRect({2*74,0},{64,29}));
+    else sprite.setTextureRect(sf::IntRect({0,0},{1,1}));
     target.draw(sprite);
 }
 
@@ -95,7 +95,25 @@ void Glass::draw(sf::RenderTarget& target) {
 World::World(Assets& my_assets) :
     assets(my_assets),
     sprite(assets.tileset)
-{    
+{
+    // Lambda function to convert the pixel color in the image to the integer to store in the vector
+    auto generateMap = [](sf::Color c) -> int {
+        if (c == sf::Color::Black)      return 1;       // Black = ground / underpavement
+        if (c == sf::Color::Red)        return 2;       // Red = pavement / rose1
+        if (c == sf::Color::Green)      return 3;       // Green = left wall / rose2
+        if (c == sf::Color::Blue)       return 4;       // Blue = right wall / left wall fading down
+        if (c == sf::Color::Yellow)     return 5;       // Yellow = ceiling / right wall fading down
+        if (c == sf::Color::Cyan)       return 6;       // Cyan = ??? / left inner corner
+        if (c == sf::Color::Magenta)    return 7;       // Magenta = left ledge / right inner corner
+        if (c == sf::Color(127,127,127))return 8;       // Grey = right ledge / long railing
+        if (c == sf::Color(150,100,50)) return 9;       // Brown1 = spikesbase1 / spikes1
+        if (c == sf::Color(150,100,51)) return 10;      // Brown2 = spikesbase2 / spikes2
+        if (c == sf::Color(160,75,160)) return 11;      // Purple1 = underceiling start / short railing
+        if (c == sf::Color(160,75,161)) return 12;      // Purple2 = underceiling middle / left outer corner
+        if (c == sf::Color(160,75,162)) return 13;      // Purple3 = underceiling end / right outer corner
+        return 0;                                       // White = nothing
+    };
+
     // Populate vectors layer1 and layer2
     for (unsigned i = 0; i < assets.layer1.getSize().x; i++) {
         for (unsigned j = 0; j < assets.layer1.getSize().y; j++) {
@@ -117,40 +135,47 @@ World::World(Assets& my_assets) :
         glass.push_back(Glass(assets.glass, g));
 }
 
-// Convert the pixel color in the image to the integer to store in the vector
-int World::generateMap(sf::Color c) {
-    if (c == sf::Color::Black)      return 1;       // Black = ground / underpavement
-    if (c == sf::Color::Red)        return 2;       // Red = pavement / rose1
-    if (c == sf::Color::Green)      return 3;       // Green = left wall / rose2
-    if (c == sf::Color::Blue)       return 4;       // Blue = right wall / left wall fading down
-    if (c == sf::Color::Yellow)     return 5;       // Yellow = ceiling / right wall fading down
-    if (c == sf::Color::Cyan)       return 6;       // Cyan = ??? / left inner corner
-    if (c == sf::Color::Magenta)    return 7;       // Magenta = left ledge / right inner corner
-    if (c == sf::Color(127,127,127))return 8;       // Grey = right ledge / long railing
-    if (c == sf::Color(150,100,50)) return 9;       // Brown1 = spikesbase1 / spikes1
-    if (c == sf::Color(150,100,51)) return 10;      // Brown2 = spikesbase2 / spikes2
-    if (c == sf::Color(160,75,160)) return 11;      // Purple1 = underceiling start / short railing
-    if (c == sf::Color(160,75,161)) return 12;      // Purple2 = underceiling middle / left outer corner
-    if (c == sf::Color(160,75,162)) return 13;      // Purple3 = underceiling end / right outer corner
-    return 0;                                       // White = nothing
+// respawn all glass bridges
+void World::reset() {
+    for (auto& g : glass)
+        g.num_ticks = 0;
 }
 
-// Convert a point into the coordinates of the map pixel it is inside of
-sf::Vector2u World::getBlockCoords(sf::Vector2f point) {
-    sf::Vector2u block{0,0};
-    while (point.x > 2*CELL_SIZE) {
-        point.x -= 2*CELL_SIZE;
-        block.x++;
+// Animates the vortexes spinning and the glass bridges breaking
+void World::animate() {
+    if (animation_clock.getElapsedTime().asSeconds() > 0.25) {
+        for (auto& v : vortexes)
+            v.animate();
+
+        for (auto& g : glass)
+            g.animate();
+
+        animation_clock.restart();
     }
-    while (point.y >= 2*CELL_SIZE) {
-        point.y -= 2*CELL_SIZE;
-        block.y++;
-    }
-    return block;
 }
 
 // Check all collisions affecting the player
 void World::collisions(Player& player, sf::Vector2f prev_pos) {
+
+    // Lambda function to convert a point into the coordinates of the map pixel it is inside of
+    auto getBlockCoords = [](sf::Vector2f point) -> sf::Vector2u {
+        unsigned x = point.x/(2*CELL_SIZE);
+        unsigned y = point.y/(2*CELL_SIZE);
+        return {x,y};
+    };
+
+    // Lambda function to check glass and platform collisions (the collision happens only if the player is coming from above)
+    auto check_one_way = [&](float left, float right, float top) -> bool {
+        bool within_x = player.collision.position.x + player.collision.size.x >= left && player.collision.position.x <= right;
+        bool crossed_y = prev_pos.y <= top && player.position.y >= top;
+            if (within_x && crossed_y && player.velocity_y >= 0) {
+                player.on_ground = true;
+                player.position.y = top;
+                return true;
+            }
+        return false;
+    };
+
     // Compute the coordinates of the left and right collision points in the grid of the level
     sf::Vector2u left_block = getBlockCoords(player.collision.position);
     sf::Vector2u right_block = getBlockCoords({player.collision.position.x + player.collision.size.x, player.collision.position.y});
@@ -164,7 +189,7 @@ void World::collisions(Player& player, sf::Vector2f prev_pos) {
         (player.holding_right && layer1[right_block.x*aux + right_block.y-1] != 0))) ||
         (!player.on_ground &&
         ((player.holding_left && layer1[left_block.x*aux + left_block.y] != 0) ||
-        (player.holding_right && layer1[right_block.x*aux + right_block.y] != 0))))  {
+        (player.holding_right && layer1[right_block.x*aux + right_block.y] != 0)))) {
 
         // Revert the illegal movement and the player's collision
         player.position.x = prev_pos.x;
@@ -183,65 +208,45 @@ void World::collisions(Player& player, sf::Vector2f prev_pos) {
     }
 
     // Ground collision detection
-    if (!player.locked_animation && player.velocity_y >= 0 && (layer1[left_block.x*aux + left_block.y] != 0 || layer1[right_block.x*aux + right_block.y] != 0)) {
-        // Fix the vertical position and handle the on_ground boolean
+    if (!player.locked_animation && player.velocity_y >= 0 &&
+        (layer1[left_block.x*aux + left_block.y] != 0 || layer1[right_block.x*aux + right_block.y] != 0)) {
         player.position.y = 2*CELL_SIZE*left_block.y + 15;
         player.on_ground = true;
     }
     else player.on_ground = false;
 
     // Platform collision detection
-    player.on_platform = false;
-    for (auto& p : platforms) {
-        bool within_x = player.collision.position.x + player.collision.size.x >= p.position.x + 6 && player.collision.position.x <= p.position.x + p.size.x - 6;
-        bool crossed_y = prev_pos.y <= p.position.y + 20 && player.position.y >= p.position.y + 20;
-        // The collision happens only if the character is coming from above
-        if (within_x && crossed_y && player.velocity_y >= 0) {
-            player.on_platform = true;
-            player.position.y = p.position.y + 20;
-        }
+    if (!player.on_ground) {
+        for (auto& p : platforms)
+            check_one_way(p.position.x+6.f, p.position.x+p.size.x-6.f, p.position.y+20.f);
     }
 
     // Glass collision detection
-    for (auto& g : glass) {
-        bool within_x = player.collision.position.x + player.collision.size.x >= g.position.x && player.collision.position.x <= g.position.x + 4*CELL_SIZE;
-        bool crossed_y = prev_pos.y <= g.position.y + 15 && player.position.y >= g.position.y + 15;
-        // The collision happens only if the character is coming from above
-        if (within_x && crossed_y && player.velocity_y >= 0) {
-            player.on_ground = true;
-            player.position.y = g.position.y + 15;
+    if (!player.on_ground) {
+        for (auto& g : glass) {
+            // If the glass is broken there is no collision
+            if (g.num_ticks >= g.broken) continue;
+            if (check_one_way(g.position.x, g.position.x+4*CELL_SIZE, g.position.y+15.f) && g.num_ticks == 0) g.num_ticks = 1;
         }
     }
 
     // If the player is not airborne, vortexes become usable again
-    if (player.on_ground || player.on_platform) for (auto& v : vortexes) v.usable = true;
+    if (player.on_ground) for (auto& v : vortexes) v.usable = true;
 
     // Vortex collision detection (triggers a double jump)
     if (player.current_sheet == &assets.attack && player.can_hit) {
         for (auto& v : vortexes) {
-            if (v.usable) {
-                sf::Vector2f v_center = {v.position.x+15, v.position.y+15};
-                // Check if the center of the vortex is inside the hitbox of the attack
-                if (player.hitbox.contains(v_center)) {
-                    assets.vortex_sound.play();
-                    player.velocity_y = -JUMP_HEIGH;
-                    player.can_attack = true;
-                    player.can_hit = false;
-                    v.hit();
-                    animation_clock.restart();
-                }
+            if (!v.usable) continue;
+            sf::Vector2f v_center = {v.position.x+15, v.position.y+15};
+            if (player.hitbox.contains(v_center)) {
+                assets.vortex_sound.play();
+                player.velocity_y = -JUMP_HEIGH;
+                player.can_attack = true;
+                player.can_hit = false;
+                v.hit();
+                animation_clock.restart();
             }
         }
-    }
-}
-
-// Animates the vortexes spinning
-void World::animate() {
-    if (animation_clock.getElapsedTime().asSeconds() > 0.25) {
-        for (auto& v : vortexes) {
-            v.animate();
-        }
-        animation_clock.restart();
     }
 }
 
