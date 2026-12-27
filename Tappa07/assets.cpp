@@ -68,12 +68,12 @@ Assets::Assets() :
         std::exit(1);
     }
 
-    if (!layer1.loadFromFile("assets/sprites/level/map/TP7_layer1.png")) {
+    if (!layer1.loadFromFile("assets/sprites/level/old_maps/TP7_layer1.png")) {
         std::cerr << "Errore nel caricamento della prima mappa" << std::endl;
         std::exit(1);
     }
 
-    if (!layer2.loadFromFile("assets/sprites/level/map/TP7_layer2.png")) {
+    if (!layer2.loadFromFile("assets/sprites/level/old_maps/TP7_layer2.png")) {
         std::cerr << "Errore nel caricamento della seconda mappa" << std::endl;
         std::exit(1);
     }
@@ -108,7 +108,7 @@ Assets::Assets() :
         std::exit(1);
     }
 
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 6; i++) {
         sf::SoundBuffer buffer;
         if (!buffer.loadFromFile("assets/audio/steps/step" + std::to_string(i+1) + ".wav")) {
             std::cerr << "Errore nel caricamento del suono dei passi" << std::endl;

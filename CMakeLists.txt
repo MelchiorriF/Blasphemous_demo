@@ -99,3 +99,15 @@ add_executable(TP9
     Tappa09/death.cpp
 )
 target_link_libraries(TP9 PRIVATE SFML::Graphics SFML::Audio common)
+
+add_executable(TP10
+    Tappa10/assets.cpp
+    Tappa10/gamestate.cpp
+    Tappa10/player.cpp
+    Tappa10/spritesheet.cpp
+    Tappa10/world.cpp
+    Tappa10/main.cpp
+    Tappa10/menu.cpp
+    Tappa10/ending.cpp
+)
+target_link_libraries(TP10 PRIVATE SFML::Graphics SFML::Audio common)
