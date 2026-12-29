@@ -3,6 +3,16 @@
 #include "config.hpp"
 #include "spritesheet.hpp"
 
+////////////////
+// FadeStatus //
+////////////////
+
+enum class FadeState {
+    None,
+    FadeIn,
+    FadeOut
+};
+
 ////////////
 // Assets //
 ////////////
@@ -55,6 +65,7 @@ struct Assets {
 
     // Music
     sf::Music game_music;
+    FadeState fade_state = FadeState::None;
 
     Assets();
 };

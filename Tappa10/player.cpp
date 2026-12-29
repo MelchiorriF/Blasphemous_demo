@@ -27,7 +27,7 @@ void Player::reset() {
     step_index = 0;
     step_sound = 0;
     
-    state = 0;
+    player_state = PlayerState::Alive;
     can_hit = true;
     locked_animation = true;
 }
@@ -92,6 +92,7 @@ void Player::start_attack() {
 // Change animation, play sound effect and change check booleans
 void Player::die() {
     if (!locked_animation) {
+        assets.fade_state = FadeState::FadeOut;
         assets.death_sound.play();
         locked_animation = true;
         current_sheet = &assets.death;
@@ -103,6 +104,7 @@ void Player::die() {
 // Change animation, play sound effect and change check booleans
 void Player::win() {
     if (!locked_animation) {
+        assets.fade_state = FadeState::FadeOut;
         locked_animation = true;
         current_sheet = &assets.sheat;
         current_sheet->current_frame = 0;
@@ -141,8 +143,8 @@ void Player::animate() {
                 can_hit = true;
             }
             // Change the state if death or sheat just finished
-            else if (current_sheet == &assets.death) state = 1;
-            else if (current_sheet == &assets.sheat) state = 2;
+            else if (current_sheet == &assets.death) player_state = PlayerState::Dead;
+            else if (current_sheet == &assets.sheat) player_state = PlayerState::Vicorious;
         }
         current_sheet->next_frame();
         animation_clock.restart();

@@ -20,17 +20,16 @@ void GameState::start_game() {
     current_scene = Scene::Gameplay;
     assets.game_music.play();
     assets.spawn_sound.play();
-    music_fading_in = true;
+    assets.fade_state = FadeState::FadeIn;
 }
 
 // Start next try
 void GameState::reset_game() {
-    current_scene = Scene::Gameplay;
-    assets.spawn_sound.play();
     ending.reset();
     player.reset();
     world.reset();
     timer.reset();
+    start_game();
 }
 
 // Stop or resume the timer
@@ -48,19 +47,33 @@ void GameState::update(float delta) {
     if (!focus) return;
 
     // Check if the player died from the last update
-    if (player.state == 1) {
+    if (current_scene != Scene::Finish && player.player_state != PlayerState::Alive) {
         current_scene = Scene::Finish;
         ending.fading_out = true;
-        assets.game_over_sound.play();
+        // Player lost
+        if (player.player_state == PlayerState::Dead) assets.game_over_sound.play();
+        // Player won
+        else {
+            ending.victory = true;
+            ending.best_time = std::min(ending.best_time, timer.getElapsedTime().asMilliseconds()/10);
+            assets.victory_sound.play();
+        }
     }
 
-    // Check if the player won from the last update
-    if (player.state == 2) {
-        current_scene = Scene::Finish;
-        ending.victory = true;
-        ending.best_time = std::min(ending.best_time, timer.getElapsedTime().asMilliseconds()/10);
-        ending.fading_out = true;
-        assets.victory_sound.play();
+    // Adjust music volume
+    if (assets.fade_state != FadeState::None) {
+        float step = 100 * (delta/fade_duration);
+        // FadeIn
+        if (assets.fade_state == FadeState::FadeIn) {
+            volume = std::min(100.f, volume + step);
+            if (volume >= 100.f) assets.fade_state = FadeState::None;
+        }
+        // FadeOut
+        else {
+            volume = std::max(0.f, volume - step);
+            if (volume <= 0.f) assets.fade_state = FadeState::None;
+        }
+        assets.game_music.setVolume(volume);
     }
     
     // Route the update to the menu or the deathscreen
@@ -81,16 +94,6 @@ void GameState::update(float delta) {
     
     world.animate();
     world.collisions(player, prev_pos);
-
-    // Slowly rise music volume
-    if (music_fading_in) {
-        fade_in_elapsed += delta;
-        assets.game_music.setVolume(100*(fade_in_elapsed/fade_in_duration));
-        if (fade_in_elapsed >= fade_in_duration) {
-            assets.game_music.setVolume(100);
-            music_fading_in = false;
-        }
-    }
 
     // Stop the timer when the player cannot move
     if (player.locked_animation) timer.stop();
@@ -130,7 +133,7 @@ void GameState::draw_UI(sf::RenderTarget& target) {
     int elapsed = timer.getElapsedTime().asMilliseconds()/10;
     int remaining = std::max(0, TIMER*100 - elapsed);
 
-    if (remaining <= 0) player.state = 1;
+    if (remaining <= 0) player.player_state = PlayerState::Dead;
 
     // Format remaining time in minutes, seconds and hundredths
     int minutes = remaining / 6000;

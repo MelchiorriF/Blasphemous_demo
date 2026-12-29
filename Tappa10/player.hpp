@@ -3,6 +3,16 @@
 #include "config.hpp"
 #include "assets.hpp"
 
+////////////////
+// PlayerStet //
+////////////////
+
+enum class PlayerState {
+    Alive,
+    Dead,
+    Vicorious
+};
+
 ////////////
 // Player //
 ////////////
@@ -34,7 +44,7 @@ struct Player {
     int step_sound = 0;
 
     // Check variables
-    int state = 0; // 0 -> alive | 1 -> dead | 2 -> victory
+    PlayerState player_state = PlayerState::Alive;
     bool can_hit = true;
     bool can_attack = true;
     bool locked_animation = true;

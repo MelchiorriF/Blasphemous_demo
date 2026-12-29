@@ -38,9 +38,9 @@ struct GameState {
     Scene current_scene = Scene::Start;
 
     // To handle music
-    bool music_fading_in = false;
-    float fade_in_elapsed = 0.f;
-    float fade_in_duration = 3.f;
+    float fade_elapsed = 0.f;
+    float fade_duration = 3.f;
+    float volume = 0.f;
 
     GameState(Assets& assets);
 
