@@ -137,7 +137,7 @@ World::World(Assets& my_assets) :
         glass.push_back(Glass(assets.glass, assets.glass_buffer, g));
 }
 
-// respawn all glass bridges
+// Respawn all glass bridges
 void World::reset() {
     for (auto& g : glass)
         g.num_ticks = 0;
@@ -219,7 +219,14 @@ void World::collisions(Player& player, sf::Vector2f prev_pos) {
     // Ground collision detection
     if (!player.locked_animation && player.velocity_y >= 0 &&
         (layer1[left_block.x*aux + left_block.y] != 0 || layer1[right_block.x*aux + right_block.y] != 0)) {
-        player.position.y = 2*CELL_SIZE*left_block.y + 15;
+
+        // Avoid phasing through blocks (count the number of solid blocks vertically)
+        int count = 0;
+        while (layer1[left_block.x*aux + left_block.y - (count+1)] != 0 ||
+            layer1[right_block.x*aux + right_block.y - (count+1)] != 0) {
+            count++;
+        }
+        player.position.y = 2*CELL_SIZE*(left_block.y - count) + 15;
         player.on_ground = true;
     }
     else player.on_ground = false;

@@ -132,8 +132,12 @@ int main() {
     GameState state(assets);
     state.focus = window.hasFocus();
 
-    // Main clock and views
+    // Main clock
     sf::Clock game_clock;
+    constexpr float FIXED_DELTA = 1.f / 60.f;
+    float accumulator = 0.f;
+
+    // Views
     sf::View canvas_view = canvas.getDefaultView(); // Camera to draw on the canvas
     sf::View window_view = window.getDefaultView(); // Camera to draw canvas and UI on the window
 
@@ -145,8 +149,12 @@ int main() {
                             [&state] (const auto& event) { handle(event, state); }
         );
 
-        // Update
-        state.update(game_clock.restart().asSeconds());
+        // Update (clamp to avoid spiral of death)
+        accumulator += std::min(game_clock.restart().asSeconds(), 0.20f);
+        while (accumulator >= FIXED_DELTA) {
+            state.update(FIXED_DELTA);
+            accumulator -= FIXED_DELTA;
+        }
 
         // Render everything on the canvas
         canvas_view.setCenter({std::round(state.player.position.x), std::round(state.player.position.y)});
