@@ -35,8 +35,7 @@ Blasphemous è strutturato su più livelli di profondità nelle scene, perciò p
 
 La struct del mondo conserva due matrici (riempite in base al colore delle immagini in ogni pixel) e le scorre per disegnare il livello ad ogni frame.
 
-<img src = "../assets/map/layer1.png" alt = "Layer fisico della mappa" width = "279" style="image-rendering: pixelated;">
-<img src = "../assets/map/layer2.png" alt = "Layer non fisico della mappa" width = "279" style="image-rendering: pixelated;">
+<img src = "../assets/map/layer1.png" alt = "Layer fisico della mappa" width = "279" style="image-rendering: pixelated;"> <img src = "../assets/map/layer2.png" alt = "Layer non fisico della mappa" width = "279" style="image-rendering: pixelated;">
 
 *I due layer della mappa di gioco*
 
@@ -47,6 +46,7 @@ Successivamente ho aggiunto le collisioni con la mappa, per cui ho adottato un a
 La struct delle piattaforme controlla la posizione del giocatore in coordinate mondo, mentre per le pareti e i pavimenti ho ricondotto la posizione del giocatore al pixel di mappa corrispondente, per controllare se ci fosse una sovrapposizione.
 
 ![Grazie alle collisioni ho aggiunto la morte](risorse/Tappa5.gif)
+
 *Grazie alle collisioni ho aggiunto la morte*
 
 Un bug che ho risolto molto più avanti è stato il tunneling attraverso il pavimento: al posto di posizionare il giocatore sopra al blocco fisico che rileva la sovrapposizione, ho aggiunto un ciclo che trova il primo spazio vuoto verso l'alto (corrispondente al primo pixel bianco nell'immagine Layer1).
@@ -60,6 +60,7 @@ Nella tappa numero sei ho espanso la mappa e ho aggiunto dei vortici blu che se 
 *Texture del vortice inventata da me (non esistono in Blasphemous)*
 
 ![Il vortice funziona come un doppio salto](risorse/Tappa6.gif)
+
 *Il vortice funziona come un doppio salto*
 
 ### Tappa 7
@@ -71,6 +72,7 @@ Una difficoltà che si è presentata più volte nel progetto è stata reperire t
 Così è stato, ad esempio, per la musica. Non ho trovato da nessuna parte il loop già pronto, perciò ho dovuto registrare l'audio in gioco e poi creare il loop manualmente.
 
 ![Ci sono sei suoni diversi per i passi](risorse/image1.png)
+
 *Ci sono sei suoni diversi per i passi*
 
 ### Tappa 8
@@ -78,6 +80,7 @@ Così è stato, ad esempio, per la musica. Non ho trovato da nessuna parte il lo
 Nell'ottava tappa ho finalmente aggiunto una schermata di avvio molto minimale e il timer con il tempo rimasto in un angolo, come elemento HUD.
 
 ![Schermata di avvio del gioco](risorse/image2.png)
+
 *Schermata di avvio del gioco*
 
 Dato che la vista principale del gioco è centrata sul personaggio, per aggiungere l'HUD in coordinate finestra ho dovuto salvare la vista del gioco, passare alla vista di default della finestra e poi rimettere le cose come prima.
@@ -90,6 +93,7 @@ Un altro problema che ho affrontato in questa tappa è stato l'arrotondamento de
 Quando la finestra veniva ridimensionata, alcuni frame davano problemi nella fase di draw: dato che le coordinate delle tiles erano float arrotondati, a volte si sovrapponevano o si venivano a creare delle "fessure".
 
 ![Esempio dell'effetto indesiderato](risorse/image4.png)
+
 *Esempio dell'effetto indesiderato*
 
 Per risolvere il bug ho dovuto usare una RenderTexture e renderizzare tutto nella risoluzione originale della finestra su un canvas nascosto, per poi mostrarlo.
@@ -122,6 +126,7 @@ while (window.isOpen()) {
 Andando avanti ho aggiunto una schermata di morte da cui poter riprovare il livello, anche questa adattata dai file di gioco originali.
 
 ![Schermata di morte](risorse/image5.png)
+
 *Schermata di morte*
 
 Un'altra aggiunta della nona tappa sono stati i pavimenti di vetro, che si rompono quando il giocatore ci passa sopra. Per le collisioni ho usato lo stesso metodo delle piattaforme, ma le texture non le ho trovate da nessuna parte, perciò le ho ricostruite a mano da diversi fermo immagine presi nel gioco.
@@ -135,6 +140,7 @@ Un'altra aggiunta della nona tappa sono stati i pavimenti di vetro, che si rompo
 Per finire ho ultimato la mappa, riscritto alcuni frammenti di codice e aggiunto il finale del livello con la schermata di vittoria.
 
 ![Schermata di vittoria](risorse/image6.png)
+
 *Schermata di vittoria*
 
 Testando il progetto su un altro computer ho poi notato un bug legato al framerate che mi era sfuggito: su macchine diverse l'altezza del salto cambiava.
