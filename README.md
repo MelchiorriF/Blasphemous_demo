@@ -1,4 +1,4 @@
-# Blasphemous Demo (SFML 3.0)
+# Blasphemous Demo
 Progetto ispirato al gioco *Blasphemous* (2019), di Game Kitchen/Team17 <br> Sviluppato in **C++17** con **SFML 3.0.2**
 
 ## Compilazione
