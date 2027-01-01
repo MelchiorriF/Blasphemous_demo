@@ -1,13 +1,11 @@
 # Obiettivo del progetto
-L'obiettivo era realizzare una piccola demo ispirata a un videogioco 2D in pixel art, ovvero Blasphemous, da cui ho preso in prestito alcuni degli asset di gioco.
-
-Mi sono limitato a inventare una breve prova di platforming, in cui il giocatore ha l'obiettivo di arrivare in fondo al percorso entro un certo tempo.
+L'obiettivo era realizzare una piccola demo ispirata a un videogioco 2D in pixel art, ovvero Blasphemous, da cui ho preso in prestito alcuni degli asset di gioco. Mi sono limitato a inventare una breve prova di platforming, in cui il giocatore ha l'obiettivo di arrivare in fondo al percorso entro un certo tempo.
 
 # Tappe e problemi riscontrati
 
 ### Tappa 1 / Tappa 2
 
-Nella prima tappa del progetto ho costruito il game loop e posizionato il personaggio su fondo nero in un'animazione idle. Nella seconda ho aggiunto il movimento laterale e l'animazione della camminata.
+Nella prima tappa del progetto ho costruito il game loop e posizionato il personaggio su fondo nero in un'animazione idle; nella seconda ho aggiunto il movimento laterale e l'animazione della camminata.
 
 ![Il gioco nelle prime fasi di sviluppo](risorse/image.png)
 *Il gioco nelle prime fasi di sviluppo*
@@ -15,6 +13,7 @@ Nella prima tappa del progetto ho costruito il game loop e posizionato il person
 Fin da subito mi sono accorto che diversi spritesheet dei file di gioco di Blasphemous non hanno dimensioni standardizzate e non sono organizzati su una griglia. Per trovare e specificare le coordinate di ogni singolo frame, mi ha aiutato questo [strumento](https://github.com/HannesW101/pixel_perfect_tool#) trovato online.
 
 ![Spritesheet del salto](../assets/sprites/player/jumping.png)
+
 *Spritesheet del salto*
 
 ### Tappa 3
@@ -22,6 +21,7 @@ Fin da subito mi sono accorto che diversi spritesheet dei file di gioco di Blasp
 Nella terza tappa ho aggiunto il salto e uno sfondo provvisorio, poi ho iniziato a fare le piattaforme con le loro collisioni.
 
 ![Il gioco alla terza tappa](risorse/Tappa3.gif)
+
 *Il gioco alla terza tappa*
 
 L'unica difficoltà è stata far combaciare la collisione nel codice con quella che visivamente doveva esserlo; si è trattato solo di centrare gli sprite del salto e della caduta.
